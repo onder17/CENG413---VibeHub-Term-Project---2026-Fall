@@ -1,7 +1,6 @@
-# VibeHub Agent Context (content v135)
-# Schema: 1 | Platform API: 2.1.2 | Fetched: 2026-12-04T16:10:04Z
+# VibeHub Agent Context (content v136)
+# Schema: 1 | Platform API: 2.1.7 | Fetched: 2026-12-06T11:07:31Z
 # API base: https://vibehub-okan-university.atptech.services | UI: https://vibehub-okan-university.atptech.services
-# Scenario: greenfield
 
 ## What VibeHub is
 
@@ -93,7 +92,7 @@ Before writing anything to disk, decide which of these you're in:
   body — don't diagnose that as a token/credential problem, this endpoint needs
   none:
 
-      GET https://vibehub-okan-university.atptech.services/api/v1/agent/bootstrap?scenario=greenfield
+      GET https://vibehub-okan-university.atptech.services/api/v1/agent/bootstrap
 
   If you have no terminal tool at all, or the fetch fails outright (connection
   refused, timeout, DNS failure) or returns that kind of HTTP error, don't keep
@@ -110,7 +109,7 @@ Before writing anything to disk, decide which of these you're in:
 
   `.vibehub/agent-context.yaml`
   ```yaml
-  bootstrap_url: "https://vibehub-okan-university.atptech.services/api/v1/agent/bootstrap?scenario=greenfield"
+  bootstrap_url: "https://vibehub-okan-university.atptech.services/api/v1/agent/bootstrap"
   last_etag: "<ETag from response>"
   last_content_version: <N>
   last_breaking_ack: <N>
@@ -234,7 +233,7 @@ production bugs.
 When `GET /api/v1/agent/changelog?since_version=<last_content_version>` returns
 `has_breaking: true`:
 
-1. Re-fetch bootstrap (always): `GET https://vibehub-okan-university.atptech.services/api/v1/agent/bootstrap?scenario=greenfield` — overwrite
+1. Re-fetch bootstrap (always): `GET https://vibehub-okan-university.atptech.services/api/v1/agent/bootstrap` — overwrite
    `.vibehub/agent-bootstrap-cache.md` (case A/B) or reload into session memory
    (case C).
 2. Re-fetch **every** slug listed in the top-level `refetch_packs` — repository
