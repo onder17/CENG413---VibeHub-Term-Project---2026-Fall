@@ -9,6 +9,7 @@ WORKDIR /app
 RUN apt-get update \
  && apt-get upgrade -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/* \
+ && python -m pip uninstall -y pip \
  && groupadd -r appgroup && useradd -r -g appgroup -u 1000 appuser
 COPY --from=builder /install /usr/local
 COPY --chown=appuser:appgroup . .
