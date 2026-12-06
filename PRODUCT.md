@@ -6,16 +6,23 @@
 
 ## What this is
 
-(fill — one short paragraph)
+CENG413 dönem projesi için geliştirilen **Gereksinim, Sprint ve Test Takip Sistemi**. Yazılım geliştirme yaşam döngüsünde gereksinimlerden test sonuçlarına kadar uçtan uca izlenebilirlik sağlar.
 
 ## Who it is for
 
-- (fill)
+- **Proje Yöneticisi (PM):** Proje ve sprint takibini yönetir.
+- **İş Analisti (BA):** Proje, epic ve gereksinimleri tanımlar.
+- **QA Analisti:** Test senaryolarını, adımlarını ve test sonuçlarını takip eder.
 
 ## Rules (agreed with the vibe-coder)
 
-- (fill — one bullet per rule; bold the subject, e.g. **File name:** …)
+- **İzlenebilirlik modeli:** Çekirdek hiyerarşi `Project -> Epic -> Requirement -> Test Case -> Test Step -> Test Result` zincirini izler (Dilim 1'de `Project` ve `Requirement` CRUD ile temel iskelet kurulmuştur).
+- **Rol kapsamı:** Sistem 3 ana role (PM, BA, QA Analisti) yönelik tasarlanır.
+- **Ortam güvenliği:** `DATABASE_URL` ve `REDIS_URL` gibi gizli bağlantı dizeleri hiçbir sayfada, logda veya kaynak kodda gösterilmez; yalnızca yapılandırma durumu ve erişilebilirlik bilgisi sunulur.
+- **Başlangıç dayanıklılığı:** Yerel geliştirmede `DATABASE_URL` tanımlı olmasa bile uygulama ve `/healthz`, `/readyz` sağlık uçları çökmeden çalışır.
 
 ## Out of scope (for now)
 
-- (fill)
+- Epic, Sprint, Test Case, Test Step ve Test Result modülleri (sonraki dilimlerde eklenecek)
+- Canlı durum hesaplama (live status calculation)
+- Kullanıcı girişi / SSO ve rol bazlı yetkilendirme (sonraki dilimlerde eklenecek)

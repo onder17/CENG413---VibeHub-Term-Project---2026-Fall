@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Gereksinimler — CENG413 İzlenebilirlik Platformu{% endblock %}
+
+{% block content %}
+<h1>Gereksinimler</h1>
+<p class="subtitle">Bir projeye bağlı gereksinimleri oluşturun ve listeleyin.</p>
+
+{% if not db_configured %}
+<div class="alert alert-warn">
+  <code>DATABASE_URL</code> tanımlı olmadığı için gereksinimler şu anda listelenemiyor veya kaydedilemiyor.
+</div>
+{% endif %}
+
+{% if db_error %}
+<div class="alert alert-err">{{ db_error }}</div>
+{% endif %}
+
+{% if error %}
+<div class="alert alert-err">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <h2>Yeni Gereksinim Ekle</h2>
+  {% if projects %}
+  <form method="post" action="/requirements">
+    <div class="form-grid">
+      <div>
+        <label for="project_id">Proje *</label>
+        <select id="project_id" name="project_id" required>
+          {% for p in projects %}
+          <option value="{{ p.id }}">{{ p.code }} — {{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="code">Gereksinim Kodu *</label>
+        <input id="code" name="code" type="text" placeholder="Örn. REQ-001" required maxlength="32">
+      </div>
+      <div>
+        <label for="priority">Öncelik</label>
+        <select id="priority" name="priority">
+          {% for pr in priorities %}
+          <option value="{{ pr }}" {% if pr == "Orta" %}selected{% endif %}>{{ pr }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="status">Durum</label>
+        <select id="status" name="status">
+          {% for st in statuses %}
+          <option value="{{ st }}" {% if st == "Taslak" %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div style="margin-top: 0.9rem;">
+      <label for="title">Başlık *</label>
+      <input id="title" name="title" type="text" placeholder="Örn. Kullanıcı giriş ekranı" required maxlength="160">
+    </div>
+    <div style="margin-top: 0.9rem;">
+      <label for="description">Açıklama</label>
+      <textarea id="description" name="description" placeholder="Kabul kriterleri ve detaylar..."></textarea>
+    </div>
+    <button class="btn" type="submit">Gereksinimi Kaydet</button>
+  </form>
+  {% else %}
+  <p class="muted">Gereksinim ekleyebilmek için önce <a href="/projects">Projeler</a> sayfasından en az bir proje oluşturun.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Gereksinim Listesi</h2>
+  {% if requirements %}
+  <table>
+    <thead>
+      <tr>
+        <th>Proje</th>
+        <th>Kod</th>
+        <th>Başlık</th>
+        <th>Öncelik</th>
+        <th>Durum</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in requirements %}
+      <tr>
+        <td>{{ r.project_code }}</td>
+        <td><strong>{{ r.code }}</strong></td>
+        <td>
+          <div>{{ r.title }}</div>
+          {% if r.description %}<div class="muted">{{ r.description }}</div>{% endif %}
+        </td>
+        <td>{{ r.priority }}</td>
+        <td><span class="badge badge-ok">{{ r.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Henüz kayıtlı gereksinim yok.</p>
+  {% endif %}
+</div>
+{% endblock %}

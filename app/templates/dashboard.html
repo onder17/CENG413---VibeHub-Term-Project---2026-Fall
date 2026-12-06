@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Ana Sayfa — CENG413 İzlenebilirlik Platformu{% endblock %}
+
+{% block content %}
+<h1>Gereksinim, Sprint ve Test Takip Sistemi</h1>
+<p class="subtitle">
+  Proje Yöneticisi (PM), İş Analisti (BA) ve QA Analisti rolleri için uçtan uca izlenebilirlik iskeleti (Dilim 1).
+</p>
+
+{% if not db_configured %}
+<div class="alert alert-warn">
+  Veritabanı bağlantısı (<code>DATABASE_URL</code>) henüz yapılandırılmadı. Uygulama ve sağlık uçları çalışıyor; proje ve gereksinim kayıtları için PostgreSQL bağlantısı gereklidir.
+</div>
+{% elif counts is none %}
+<div class="alert alert-err">
+  Veritabanı şu anda erişilebilir değil. Ayrıntılar için <a href="/status">Sistem Durumu</a> sayfasını kontrol edin.
+</div>
+{% endif %}
+
+<div class="grid">
+  <div class="card">
+    <div class="muted">Kayıtlı Projeler</div>
+    <div class="stat-num">{{ counts.projects if counts is not none else "—" }}</div>
+    <a class="btn" href="/projects">Projelere Git</a>
+  </div>
+  <div class="card">
+    <div class="muted">Kayıtlı Gereksinimler</div>
+    <div class="stat-num">{{ counts.requirements if counts is not none else "—" }}</div>
+    <a class="btn" href="/requirements">Gereksinimlere Git</a>
+  </div>
+  <div class="card">
+    <div class="muted">Hedef Roller</div>
+    <p style="margin: 0.5rem 0 0;">
+      <strong>PM</strong> · <strong>BA</strong> · <strong>QA</strong>
+    </p>
+    <p class="muted" style="margin: 0.35rem 0 0;">Sprint ve test yürütme modülleri sonraki dilimlerde eklenecektir.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Çekirdek İzlenebilirlik Modeli</h2>
+  <p class="muted">Tüm proje verileri aşağıdaki hiyerarşiyi takip edecek şekilde tasarlanmıştır:</p>
+  <div class="trace-chain" aria-label="İzlenebilirlik zinciri">
+    <span class="trace-node">Proje (Project)</span>
+    <span>→</span>
+    <span class="trace-node">Epic</span>
+    <span>→</span>
+    <span class="trace-node">Gereksinim (Requirement)</span>
+    <span>→</span>
+    <span class="trace-node">Test Senaryosu (Test Case)</span>
+    <span>→</span>
+    <span class="trace-node">Test Adımı (Test Step)</span>
+    <span>→</span>
+    <span class="trace-node">Test Sonucu (Test Result)</span>
+  </div>
+</div>
+{% endblock %}

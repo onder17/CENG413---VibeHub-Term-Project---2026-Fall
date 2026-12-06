@@ -6,35 +6,38 @@
 
 ## Purpose
 
-(fill — one paragraph: what runs, what it stores, what it returns)
+Server-rendered FastAPI web application for requirement, sprint, and test tracking (`Project -> Epic -> Requirement -> Test Case -> Test Step -> Test Result`) built for PM, BA, and QA Analyst roles, backed by PostgreSQL (and optional Redis).
 
 ## Stack snapshot (code is the source of truth)
 
-- Language / framework: (fill — read from the code, not from platform settings)
-- Entry: (fill)
-- Listen port: (fill) · probes `GET /healthz`, `GET /readyz`
+- Language / framework: Python 3.12 (`python:3.12-slim`) / FastAPI + Jinja2 + `psycopg` + `redis`
+- Entry: `app/main.py` (`uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080}`)
+- Listen port: `8080` (from `PORT` env, fallback `8080`) · probes `GET /healthz`, `GET /readyz`
 
-## VibeHub snapshot (verified: YYYY-MM-DD)
+## VibeHub snapshot (verified: 2026-12-06)
 
 | Field | Value |
 |-------|--------|
-| Service slug | (fill) |
-| Source / Dockerfile | (fill) |
+| Service slug | `ceng413-220212014-web` |
+| Source / Dockerfile | `.` / `Dockerfile` |
 | Branch | `main` |
-| Port / probes | (fill) |
-| Public web / sign-in | (fill) |
-| Linked components | (fill — e.g. postgres → `DATABASE_URL`) |
-| Mail / AI gateway | (fill) |
+| Port / probes | `8080` / `GET /healthz`, `GET /readyz` |
+| Public web / sign-in | `expose: false`, `auth_required: false` |
+| Linked components | Project components running: `postgres` (`16.6`), `redis` (`7.4.1-alpine`) — wired via `DATABASE_URL`, `REDIS_URL` |
+| Mail / AI gateway | Mail disabled (`enabled: false`), AI gateway disabled (`enabled: false`) |
 
 ## Env keys (names only — never values)
 
 | Key / prefix | Purpose |
 |--------------|---------|
-| (fill) | |
+| `PORT` | HTTP listen port (optional, defaults to `8080`) |
+| `DATABASE_URL` | PostgreSQL connection DSN injected by VibeHub / local env |
+| `REDIS_URL` | Redis connection URL injected by VibeHub / local env |
 
 ## Trust boundaries
 
-(fill — browser → app, app → components, probes; where permissions are enforced)
+- Browser → FastAPI app (`app/routers/`): Slice 1 routes are currently unauthenticated; `/healthz` and `/readyz` must always remain unauthenticated before any future auth middleware.
+- FastAPI app → PostgreSQL / Redis: connects using env-injected URLs per operation / lazy reconnectable pool; `/status` exposes only boolean availability, never connection strings.
 
 ## Deploy model
 

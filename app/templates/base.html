@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CENG413 Gereksinim, Sprint ve Test Takip Sistemi{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --text: #162032;
+      --muted: #5b667a;
+      --border: #dfe4ee;
+      --primary: #1f5eff;
+      --primary-hover: #1749cc;
+      --ok-bg: #e7f6ec;
+      --ok-text: #136f38;
+      --warn-bg: #fff5e5;
+      --warn-text: #8c5300;
+      --err-bg: #fdecec;
+      --err-text: #9c1c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    nav a:hover { background: var(--bg); color: var(--text); }
+    nav a.active { background: var(--primary); color: #ffffff; }
+    main {
+      max-width: 1040px;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem 2.5rem;
+    }
+    h1 { font-size: 1.55rem; margin: 0 0 0.5rem; }
+    h2 { font-size: 1.15rem; margin: 0 0 0.75rem; }
+    .subtitle { color: var(--muted); margin: 0 0 1.5rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-num {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0.2rem 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-err { background: var(--err-bg); color: var(--err-text); }
+    .alert {
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.93rem;
+    }
+    .alert-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #f5d8a7; }
+    .alert-err { background: var(--err-bg); color: var(--err-text); border: 1px solid #f4bebe; }
+    .trace-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .trace-node {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.02em; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+    }
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+      background: #ffffff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .btn {
+      display: inline-block;
+      margin-top: 0.75rem;
+      padding: 0.55rem 1.1rem;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="/">CENG413 İzlenebilirlik Platformu</a>
+      <nav aria-label="Ana menü">
+        <a href="/" class="{% if active_page == 'dashboard' %}active{% endif %}">Ana Sayfa</a>
+        <a href="/projects" class="{% if active_page == 'projects' %}active{% endif %}">Projeler</a>
+        <a href="/requirements" class="{% if active_page == 'requirements' %}active{% endif %}">Gereksinimler</a>
+        <a href="/status" class="{% if active_page == 'status' %}active{% endif %}">Sistem Durumu</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

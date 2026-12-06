@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Sistem Durumu — CENG413 İzlenebilirlik Platformu{% endblock %}
+
+{% block content %}
+<h1>Sistem Durumu</h1>
+<p class="subtitle">Ortam değişkeni yapılandırma durumu ve veritabanı erişilebilirliği (gizli bağlantı dizeleri asla gösterilmez).</p>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Bileşen / Ortam Değişkeni</th>
+        <th>Yapılandırma</th>
+        <th>Durum</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>DATABASE_URL</code> (PostgreSQL)</td>
+        <td>
+          {% if db_status.configured %}
+            <span class="badge badge-ok">Yapılandırıldı</span>
+          {% else %}
+            <span class="badge badge-warn">Yapılandırılmadı</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if db_status.reachable %}
+            <span class="badge badge-ok">{{ db_status.detail }}</span>
+          {% elif db_status.configured %}
+            <span class="badge badge-err">{{ db_status.detail }}</span>
+          {% else %}
+            <span class="badge badge-warn">{{ db_status.detail }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td><code>REDIS_URL</code> (Redis)</td>
+        <td>
+          {% if redis_configured %}
+            <span class="badge badge-ok">Yapılandırıldı</span>
+          {% else %}
+            <span class="badge badge-warn">Yapılandırılmadı</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if redis_configured %}
+            <span class="badge badge-ok">Ortam değişkeni hazır</span>
+          {% else %}
+            <span class="badge badge-warn">Henüz bağlanmadı</span>
+          {% endif %}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -32,14 +32,19 @@ probes, lost data, or duplicate side effects after a deploy.
 
 ## Project — must
 
-- (fill)
+- Keep runtime dependencies pinned with exact `==` versions in `requirements.txt`; keep test dependencies separate in `requirements-dev.txt`.
+- Never expose `DATABASE_URL`, `REDIS_URL`, or any credential/token value in HTML, JSON responses, or logs.
+- Allow the application and `/healthz` / `/readyz` to start cleanly when `DATABASE_URL` is unset.
+- Maintain modular router/service boundaries (`app/routers/`, `app/db.py`, `app/templates/`) for 4-person parallel development.
 
 ## Project — must not
 
 - Commit secrets (`.env`, `.local.env`, keys, tokens) or embed them in git remotes or docs
 - Treat local or AI Workspace file edits as a platform deploy
-- Treat `.vibehub/samples/` as the deployable application
+- Treat `.vibehub/samples/` as the deployable application or copy files from it inside `Dockerfile`
+- Load external CDNs in HTML templates
 
 ## Non-goals (for now)
 
-- (fill)
+- SSO/authentication middleware and role enforcement (planned for later slices)
+- Epics, Sprints, Test Cases, Test Steps, Test Results, and live status calculation (planned for later slices)

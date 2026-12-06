@@ -1,0 +1,167 @@
+"""PostgreSQL database access and schema initialization for Slice 1."""
+
+import logging
+from typing import Any
+
+import psycopg
+from psycopg.rows import dict_row
+
+from app.config import get_database_url
+
+log = logging.getLogger("app.db")
+
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS projects (
+    id SERIAL PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS requirements (
+    id SERIAL PRIMARY KEY,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    code TEXT NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    priority TEXT NOT NULL DEFAULT 'Orta',
+    status TEXT NOT NULL DEFAULT 'Taslak',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (project_id, code)
+);
+"""
+
+
+def init_db() -> bool:
+    """Create core tables if DATABASE_URL is configured; never crash if unset."""
+    dsn = get_database_url()
+    if not dsn:
+        log.info("db: DATABASE_URL is not set; skipping table initialization")
+        return False
+    try:
+        with psycopg.connect(dsn, connect_timeout=3) as conn:
+            conn.execute(SCHEMA_SQL)
+        log.info("db: schema initialized")
+        return True
+    except Exception as exc:
+        log.warning("db: schema initialization failed (%s)", type(exc).__name__)
+        return False
+
+
+def check_db_status() -> dict[str, Any]:
+    """Check whether DATABASE_URL is configured and reachable without leaking DSN."""
+    dsn = get_database_url()
+    if not dsn:
+        return {"configured": False, "reachable": False, "detail": "Yapılandırılmadı"}
+    try:
+        with psycopg.connect(dsn, connect_timeout=3) as conn:
+            conn.execute("SELECT 1")
+        return {"configured": True, "reachable": True, "detail": "Erişilebilir"}
+    except Exception as exc:
+        log.warning("db: health check failed (%s)", type(exc).__name__)
+        return {
+            "configured": True,
+            "reachable": False,
+            "detail": f"Erişilemiyor ({type(exc).__name__})",
+        }
+
+
+def get_dashboard_counts() -> dict[str, int] | None:
+    """Return project and requirement counts, or None if DB is unavailable."""
+    dsn = get_database_url()
+    if not dsn:
+        return None
+    try:
+        with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+            proj_row = conn.execute("SELECT COUNT(*) AS cnt FROM projects").fetchone()
+            req_row = conn.execute("SELECT COUNT(*) AS cnt FROM requirements").fetchone()
+        return {
+            "projects": int(proj_row["cnt"]) if proj_row else 0,
+            "requirements": int(req_row["cnt"]) if req_row else 0,
+        }
+    except Exception as exc:
+        log.warning("db: count query failed (%s)", type(exc).__name__)
+        return None
+
+
+def list_projects() -> list[dict[str, Any]]:
+    """Return all projects ordered by newest first."""
+    dsn = get_database_url()
+    if not dsn:
+        return []
+    with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+        return list(
+            conn.execute(
+                "SELECT id, code, name, description, created_at FROM projects ORDER BY id DESC"
+            ).fetchall()
+        )
+
+
+def create_project(code: str, name: str, description: str = "") -> dict[str, Any]:
+    """Insert a new project and return the created row."""
+    dsn = get_database_url()
+    if not dsn:
+        raise RuntimeError("DATABASE_URL is not configured")
+    with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+        row = conn.execute(
+            """
+            INSERT INTO projects (code, name, description)
+            VALUES (%s, %s, %s)
+            RETURNING id, code, name, description, created_at
+            """,
+            (code.strip().upper(), name.strip(), description.strip()),
+        ).fetchone()
+    assert row is not None
+    return dict(row)
+
+
+def list_requirements() -> list[dict[str, Any]]:
+    """Return all requirements joined with their owning project."""
+    dsn = get_database_url()
+    if not dsn:
+        return []
+    with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+        return list(
+            conn.execute(
+                """
+                SELECT r.id, r.project_id, p.code AS project_code, p.name AS project_name,
+                       r.code, r.title, r.description, r.priority, r.status, r.created_at
+                FROM requirements r
+                JOIN projects p ON p.id = r.project_id
+                ORDER BY r.id DESC
+                """
+            ).fetchall()
+        )
+
+
+def create_requirement(
+    project_id: int,
+    code: str,
+    title: str,
+    description: str = "",
+    priority: str = "Orta",
+    status: str = "Taslak",
+) -> dict[str, Any]:
+    """Insert a new requirement linked to a project and return the created row."""
+    dsn = get_database_url()
+    if not dsn:
+        raise RuntimeError("DATABASE_URL is not configured")
+    with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+        row = conn.execute(
+            """
+            INSERT INTO requirements (project_id, code, title, description, priority, status)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING id, project_id, code, title, description, priority, status, created_at
+            """,
+            (
+                project_id,
+                code.strip().upper(),
+                title.strip(),
+                description.strip(),
+                priority.strip(),
+                status.strip(),
+            ),
+        ).fetchone()
+    assert row is not None
+    return dict(row)
