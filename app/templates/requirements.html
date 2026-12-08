@@ -53,7 +53,26 @@
           {% endfor %}
         </select>
       </div>
+      <div>
+        <label for="epic_id">Epik (isteğe bağlı)</label>
+        <select id="epic_id" name="epic_id">
+          <option value="">— Seçilmedi —</option>
+          {% for e in epics %}
+          <option value="{{ e.id }}">{{ e.project_code }} — {{ e.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="sprint_id">Sprint (isteğe bağlı)</label>
+        <select id="sprint_id" name="sprint_id">
+          <option value="">— Seçilmedi —</option>
+          {% for s in sprints %}
+          <option value="{{ s.id }}">{{ s.project_code }} — {{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
     </div>
+    <p class="muted" style="margin: 0.5rem 0 0;">Seçilen Epik ve Sprint, seçilen projeye ait olmalıdır.</p>
     <div style="margin-top: 0.9rem;">
       <label for="title">Başlık *</label>
       <input id="title" name="title" type="text" placeholder="Örn. Kullanıcı giriş ekranı" required maxlength="160">
@@ -78,6 +97,8 @@
         <th>Proje</th>
         <th>Kod</th>
         <th>Başlık</th>
+        <th>Epik</th>
+        <th>Sprint</th>
         <th>Öncelik</th>
         <th>Durum</th>
       </tr>
@@ -91,6 +112,8 @@
           <div>{{ r.title }}</div>
           {% if r.description %}<div class="muted">{{ r.description }}</div>{% endif %}
         </td>
+        <td>{{ r.epic_title or '—' }}</td>
+        <td>{{ r.sprint_name or '—' }}</td>
         <td>{{ r.priority }}</td>
         <td><span class="badge badge-ok">{{ r.status }}</span></td>
       </tr>

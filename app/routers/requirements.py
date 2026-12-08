@@ -5,13 +5,27 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app.config import get_database_url
-from app.db import create_requirement, list_projects, list_requirements
+from app.db import (
+    create_requirement,
+    list_epics,
+    list_projects,
+    list_requirements,
+    list_sprints,
+)
 from app.templating import templates
 
 router = APIRouter(prefix="/requirements", tags=["requirements"])
 
 PRIORITIES = ("Düşük", "Orta", "Yüksek", "Kritik")
 STATUSES = ("Taslak", "Onaylandı", "Geliştirmede", "Testte", "Tamamlandı")
+
+
+def _optional_id(value: str) -> int | None:
+    """Parse an optional numeric form id; empty means None, invalid raises ValueError."""
+    value = value.strip()
+    if not value:
+        return None
+    return int(value)
 
 
 def _render_requirements(
@@ -23,11 +37,15 @@ def _render_requirements(
     db_configured = get_database_url() is not None
     projects = []
     requirements = []
+    epics = []
+    sprints = []
     db_error = None
     if db_configured:
         try:
             projects = list_projects()
             requirements = list_requirements()
+            epics = list_epics()
+            sprints = list_sprints()
         except Exception as exc:
             db_error = f"Veritabanına bağlanılamadı ({type(exc).__name__})."
     return templates.TemplateResponse(
@@ -40,6 +58,8 @@ def _render_requirements(
             "error": error,
             "projects": projects,
             "requirements": requirements,
+            "epics": epics,
+            "sprints": sprints,
             "priorities": PRIORITIES,
             "statuses": STATUSES,
         },
@@ -62,6 +82,8 @@ async def create_requirement_submit(
     description: str = Form(""),
     priority: str = Form("Orta"),
     status: str = Form("Taslak"),
+    epic_id: str = Form(""),
+    sprint_id: str = Form(""),
 ):
     """Create a new requirement linked to a project in PostgreSQL."""
     if not get_database_url():
@@ -79,6 +101,15 @@ async def create_requirement_submit(
     safe_priority = priority if priority in PRIORITIES else "Orta"
     safe_status = status if status in STATUSES else "Taslak"
     try:
+        safe_epic_id = _optional_id(epic_id)
+        safe_sprint_id = _optional_id(sprint_id)
+    except ValueError:
+        return _render_requirements(
+            request,
+            error="Geçersiz Epik veya Sprint seçimi.",
+            status_code=400,
+        )
+    try:
         create_requirement(
             project_id=project_id,
             code=code,
@@ -86,6 +117,14 @@ async def create_requirement_submit(
             description=description,
             priority=safe_priority,
             status=safe_status,
+            epic_id=safe_epic_id,
+            sprint_id=safe_sprint_id,
+        )
+    except ValueError:
+        return _render_requirements(
+            request,
+            error="Seçilen Epik veya Sprint, seçilen projeye ait değil.",
+            status_code=400,
         )
     except psycopg.errors.UniqueViolation:
         return _render_requirements(

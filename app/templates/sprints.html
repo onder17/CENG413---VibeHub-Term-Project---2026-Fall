@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Sprintler — CENG413 İzlenebilirlik Platformu{% endblock %}
+
+{% block content %}
+<h1>Sprintler</h1>
+<p class="subtitle">Bir projeye bağlı sprintleri hedef ve tarih aralığıyla oluşturun ve listeleyin.</p>
+
+{% if not db_configured %}
+<div class="alert alert-warn">
+  <code>DATABASE_URL</code> tanımlı olmadığı için sprintler şu anda listelenemiyor veya kaydedilemiyor.
+</div>
+{% endif %}
+
+{% if db_error %}
+<div class="alert alert-err">{{ db_error }}</div>
+{% endif %}
+
+{% if error %}
+<div class="alert alert-err">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <h2>Yeni Sprint Ekle</h2>
+  {% if projects %}
+  <form method="post" action="/sprints">
+    <div class="form-grid">
+      <div>
+        <label for="project_id">Proje *</label>
+        <select id="project_id" name="project_id" required>
+          {% for p in projects %}
+          <option value="{{ p.id }}">{{ p.code }} — {{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="name">Sprint Adı *</label>
+        <input id="name" name="name" type="text" placeholder="Örn. Sprint 1" required maxlength="120">
+      </div>
+      <div>
+        <label for="start_date">Başlangıç Tarihi</label>
+        <input id="start_date" name="start_date" type="date">
+      </div>
+      <div>
+        <label for="end_date">Bitiş Tarihi</label>
+        <input id="end_date" name="end_date" type="date">
+      </div>
+      <div>
+        <label for="status">Durum</label>
+        <select id="status" name="status">
+          {% for st in statuses %}
+          <option value="{{ st }}" {% if loop.first %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div style="margin-top: 0.9rem;">
+      <label for="goal">Sprint Hedefi</label>
+      <textarea id="goal" name="goal" placeholder="Bu sprintte ulaşılmak istenen hedef..."></textarea>
+    </div>
+    <button class="btn" type="submit">Sprinti Kaydet</button>
+  </form>
+  {% else %}
+  <p class="muted">Sprint ekleyebilmek için önce <a href="/projects">Projeler</a> sayfasından en az bir proje oluşturun.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Sprint Listesi</h2>
+  {% if sprints %}
+  <table>
+    <thead>
+      <tr>
+        <th>Proje</th>
+        <th>Ad</th>
+        <th>Tarih Aralığı</th>
+        <th>Durum</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in sprints %}
+      <tr>
+        <td>{{ s.project_code }}</td>
+        <td>
+          <div><strong>{{ s.name }}</strong></div>
+          {% if s.goal %}<div class="muted">{{ s.goal }}</div>{% endif %}
+        </td>
+        <td>{{ s.start_date or '—' }} → {{ s.end_date or '—' }}</td>
+        <td><span class="badge badge-ok">{{ s.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Henüz kayıtlı sprint yok.</p>
+  {% endif %}
+</div>
+{% endblock %}

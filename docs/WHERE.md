@@ -21,16 +21,18 @@
 |------|------|--------|
 | App entry & lifespan | `app/main.py` | Registers `health.router` first; `init_db()` on startup, closes clients on shutdown |
 | Config helpers | `app/config.py` | Reads `PORT`, `DATABASE_URL`, `REDIS_URL` |
-| PostgreSQL access | `app/db.py` | `psycopg` queries, `SCHEMA_SQL`, `init_db()`, `check_db_status()` |
+| PostgreSQL access | `app/db.py` | `psycopg` queries, idempotent `SCHEMA_SQL` (projects, requirements, epics, sprints, test_cases, test_steps, test_results), `init_db()`, `check_db_status()` |
 | Redis client | `app/redis_client.py` | Lazy singleton + `close_redis_client()` |
 | Templating | `app/templating.py` | Shared `Jinja2Templates` instance |
 | Health & status routes | `app/routers/health.py` | `/healthz`, `/readyz`, `/status` |
 | Dashboard route | `app/routers/dashboard.py` | `/` landing page |
 | Projects routes | `app/routers/projects.py` | `GET`/`POST /projects` |
-| Requirements routes | `app/routers/requirements.py` | `GET`/`POST /requirements` |
+| Requirements routes | `app/routers/requirements.py` | `GET`/`POST /requirements` (optional `epic_id`, `sprint_id`) |
+| Epics routes | `app/routers/epics.py` | `GET`/`POST /epics` |
+| Sprints routes | `app/routers/sprints.py` | `GET`/`POST /sprints` |
 | HTML templates | `app/templates/*.html` | Server-rendered Turkish UI with inline CSS (no external CDNs) |
 | Config / secrets | environment only | Key names in `docs/ARCHITECTURE.md`; values live in VibeHub service settings, never in git |
-| Tests | `tests/test_app.py` | `pytest` + `TestClient` checks |
+| Tests | `tests/test_app.py`, `tests/test_epics_sprints.py` | `pytest` + `TestClient` checks |
 | Platform samples | `.vibehub/samples/` | Reference only — not the deployable app |
 | Agent maps | `AGENTS.md`, `PRODUCT.md`, `docs/` | Thin indexes — same change-set as code |
 

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Epikler — CENG413 İzlenebilirlik Platformu{% endblock %}
+
+{% block content %}
+<h1>Epikler</h1>
+<p class="subtitle">Bir projeye bağlı büyük iş paketlerini (Epic) oluşturun ve listeleyin.</p>
+
+{% if not db_configured %}
+<div class="alert alert-warn">
+  <code>DATABASE_URL</code> tanımlı olmadığı için epikler şu anda listelenemiyor veya kaydedilemiyor.
+</div>
+{% endif %}
+
+{% if db_error %}
+<div class="alert alert-err">{{ db_error }}</div>
+{% endif %}
+
+{% if error %}
+<div class="alert alert-err">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <h2>Yeni Epik Ekle</h2>
+  {% if projects %}
+  <form method="post" action="/epics">
+    <div class="form-grid">
+      <div>
+        <label for="project_id">Proje *</label>
+        <select id="project_id" name="project_id" required>
+          {% for p in projects %}
+          <option value="{{ p.id }}">{{ p.code }} — {{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="status">Durum</label>
+        <select id="status" name="status">
+          {% for st in statuses %}
+          <option value="{{ st }}" {% if loop.first %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div style="margin-top: 0.9rem;">
+      <label for="title">Başlık *</label>
+      <input id="title" name="title" type="text" placeholder="Örn. Kullanıcı Yönetimi" required maxlength="160">
+    </div>
+    <div style="margin-top: 0.9rem;">
+      <label for="description">Açıklama</label>
+      <textarea id="description" name="description" placeholder="Epiğin kapsamı ve hedefi..."></textarea>
+    </div>
+    <button class="btn" type="submit">Epiği Kaydet</button>
+  </form>
+  {% else %}
+  <p class="muted">Epik ekleyebilmek için önce <a href="/projects">Projeler</a> sayfasından en az bir proje oluşturun.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Epik Listesi</h2>
+  {% if epics %}
+  <table>
+    <thead>
+      <tr>
+        <th>Proje</th>
+        <th>Başlık</th>
+        <th>Durum</th>
+        <th>Oluşturulma</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in epics %}
+      <tr>
+        <td>{{ e.project_code }}</td>
+        <td>
+          <div><strong>{{ e.title }}</strong></div>
+          {% if e.description %}<div class="muted">{{ e.description }}</div>{% endif %}
+        </td>
+        <td><span class="badge badge-ok">{{ e.status }}</span></td>
+        <td class="muted">{{ e.created_at.strftime('%Y-%m-%d') if e.created_at else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Henüz kayıtlı epik yok.</p>
+  {% endif %}
+</div>
+{% endblock %}
