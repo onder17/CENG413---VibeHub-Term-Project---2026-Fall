@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Test Senaryoları — CENG413 İzlenebilirlik Platformu{% endblock %}
+
+{% block content %}
+<h1>Test Senaryoları</h1>
+<p class="subtitle">Bir gereksinime bağlı test senaryolarını ve sıralı test adımlarını oluşturun ve listeleyin.</p>
+
+{% if not db_configured %}
+<div class="alert alert-warn">
+  <code>DATABASE_URL</code> tanımlı olmadığı için test senaryoları şu anda listelenemiyor veya kaydedilemiyor.
+</div>
+{% endif %}
+
+{% if db_error %}
+<div class="alert alert-err">{{ db_error }}</div>
+{% endif %}
+
+{% if error %}
+<div class="alert alert-err">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <h2>Yeni Test Senaryosu Ekle</h2>
+  {% if requirements %}
+  <form method="post" action="/test-cases">
+    <div class="form-grid">
+      <div>
+        <label for="requirement_id">Gereksinim *</label>
+        <select id="requirement_id" name="requirement_id" required>
+          {% for r in requirements %}
+          <option value="{{ r.id }}">{{ r.project_code }} / {{ r.code }} — {{ r.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="priority">Öncelik</label>
+        <select id="priority" name="priority">
+          {% for pr in priorities %}
+          <option value="{{ pr }}" {% if pr == "Orta" %}selected{% endif %}>{{ pr }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div style="margin-top: 0.9rem;">
+      <label for="title">Başlık *</label>
+      <input id="title" name="title" type="text" placeholder="Örn. Geçerli bilgilerle giriş yapma" required maxlength="160">
+    </div>
+    <div style="margin-top: 0.9rem;">
+      <label for="description">Açıklama</label>
+      <textarea id="description" name="description" placeholder="Senaryonun amacı ve ön koşulları..."></textarea>
+    </div>
+    <button class="btn" type="submit">Test Senaryosunu Kaydet</button>
+  </form>
+  {% else %}
+  <p class="muted">Test senaryosu ekleyebilmek için önce <a href="/requirements">Gereksinimler</a> sayfasından en az bir gereksinim oluşturun.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Test Adımı Ekle</h2>
+  {% if test_cases %}
+  <form method="post" action="/test-cases/steps">
+    <div class="form-grid">
+      <div>
+        <label for="test_case_id">Test Senaryosu *</label>
+        <select id="test_case_id" name="test_case_id" required>
+          {% for tc in test_cases %}
+          <option value="{{ tc.id }}">{{ tc.project_code }} / {{ tc.requirement_code }} — {{ tc.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="step_order">Adım Sırası *</label>
+        <input id="step_order" name="step_order" type="number" min="1" max="{{ max_step_order }}" step="1" placeholder="Örn. 1" required>
+      </div>
+    </div>
+    <div style="margin-top: 0.9rem;">
+      <label for="action">İşlem / Aksiyon *</label>
+      <textarea id="action" name="action" placeholder="Örn. Giriş butonuna tıkla" required></textarea>
+    </div>
+    <div style="margin-top: 0.9rem;">
+      <label for="expected_result">Beklenen Sonuç</label>
+      <textarea id="expected_result" name="expected_result" placeholder="Örn. Ana sayfa açılır"></textarea>
+    </div>
+    <button class="btn" type="submit">Test Adımını Kaydet</button>
+  </form>
+  {% else %}
+  <p class="muted">Test adımı ekleyebilmek için önce bir test senaryosu oluşturun.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Test Senaryosu Listesi</h2>
+  {% if test_cases %}
+  <table>
+    <thead>
+      <tr>
+        <th>Proje</th>
+        <th>Gereksinim</th>
+        <th>Senaryo ve Adımlar</th>
+        <th>Öncelik</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tc in test_cases %}
+      <tr>
+        <td>{{ tc.project_code }}</td>
+        <td>
+          <div><strong>{{ tc.requirement_code }}</strong></div>
+          <div class="muted">{{ tc.requirement_title }}</div>
+        </td>
+        <td>
+          <div><strong>{{ tc.title }}</strong></div>
+          {% if tc.description %}<div class="muted">{{ tc.description }}</div>{% endif %}
+          {% set steps = steps_by_case.get(tc.id, []) %}
+          {% if steps %}
+          <ol style="margin: 0.5rem 0 0; padding-left: 1.5rem;">
+            {% for step in steps %}
+            <li value="{{ step.step_order }}">
+              <div>{{ step.action }}</div>
+              {% if step.expected_result %}<div class="muted">Beklenen: {{ step.expected_result }}</div>{% endif %}
+            </li>
+            {% endfor %}
+          </ol>
+          {% else %}
+          <div class="muted" style="margin-top: 0.5rem;">Henüz test adımı yok.</div>
+          {% endif %}
+        </td>
+        <td>{{ tc.priority }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Henüz kayıtlı test senaryosu yok.</p>
+  {% endif %}
+</div>
+{% endblock %}

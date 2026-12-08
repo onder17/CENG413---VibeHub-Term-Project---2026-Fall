@@ -47,4 +47,4 @@ probes, lost data, or duplicate side effects after a deploy.
 ## Non-goals (for now)
 
 - SSO/authentication middleware and role enforcement (planned for later slices)
-- Epics, Sprints, Test Cases, Test Steps, Test Results, and live status calculation (planned for later slices)
+- Test Results and live status calculation (planned for later slices)

@@ -23,6 +23,6 @@ CENG413 dönem projesi için geliştirilen **Gereksinim, Sprint ve Test Takip Si
 
 ## Out of scope (for now)
 
-- Epic, Sprint, Test Case, Test Step ve Test Result modülleri (sonraki dilimlerde eklenecek)
+- Test Result modülü (sonraki dilimlerde eklenecek)
 - Canlı durum hesaplama (live status calculation)
 - Kullanıcı girişi / SSO ve rol bazlı yetkilendirme (sonraki dilimlerde eklenecek)

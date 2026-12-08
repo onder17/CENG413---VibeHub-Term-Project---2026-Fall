@@ -331,3 +331,105 @@ def create_sprint(
         ).fetchone()
     assert row is not None
     return dict(row)
+
+
+def list_test_cases() -> list[dict[str, Any]]:
+    """Return all test cases joined with their requirement and project, newest first."""
+    dsn = get_database_url()
+    if not dsn:
+        return []
+    with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+        return list(
+            conn.execute(
+                """
+                SELECT tc.id, tc.requirement_id, r.code AS requirement_code,
+                       r.title AS requirement_title, p.code AS project_code,
+                       tc.title, tc.description, tc.priority, tc.created_at
+                FROM test_cases tc
+                JOIN requirements r ON r.id = tc.requirement_id
+                JOIN projects p ON p.id = r.project_id
+                ORDER BY tc.id DESC
+                """
+            ).fetchall()
+        )
+
+
+def create_test_case(
+    requirement_id: int,
+    title: str,
+    description: str = "",
+    priority: str = "Orta",
+) -> dict[str, Any]:
+    """Insert a new test case linked to a requirement and return the created row.
+
+    Raises ValueError if the requirement does not exist.
+    """
+    dsn = get_database_url()
+    if not dsn:
+        raise RuntimeError("DATABASE_URL is not configured")
+    with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+        parent = conn.execute(
+            "SELECT 1 FROM requirements WHERE id = %s",
+            (requirement_id,),
+        ).fetchone()
+        if parent is None:
+            raise ValueError("requirement does not exist")
+        row = conn.execute(
+            """
+            INSERT INTO test_cases (requirement_id, title, description, priority)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id, requirement_id, title, description, priority, created_at
+            """,
+            (requirement_id, title.strip(), description.strip(), priority.strip()),
+        ).fetchone()
+    assert row is not None
+    return dict(row)
+
+
+def list_test_steps() -> list[dict[str, Any]]:
+    """Return all test steps grouped by test case and sorted by step order."""
+    dsn = get_database_url()
+    if not dsn:
+        return []
+    with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+        return list(
+            conn.execute(
+                """
+                SELECT id, test_case_id, step_order, action, expected_result
+                FROM test_steps
+                ORDER BY test_case_id, step_order
+                """
+            ).fetchall()
+        )
+
+
+def create_test_step(
+    test_case_id: int,
+    step_order: int,
+    action: str,
+    expected_result: str = "",
+) -> dict[str, Any]:
+    """Insert a new step under a test case and return the created row.
+
+    Raises ValueError if the test case does not exist.
+    """
+    dsn = get_database_url()
+    if not dsn:
+        raise RuntimeError("DATABASE_URL is not configured")
+    with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+        parent = conn.execute(
+            "SELECT 1 FROM test_cases WHERE id = %s",
+            (test_case_id,),
+        ).fetchone()
+        if parent is None:
+            raise ValueError("test case does not exist")
+        row = conn.execute(
+            """
+            INSERT INTO test_steps (test_case_id, step_order, action, expected_result)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id, test_case_id, step_order, action, expected_result
+            """,
+            (test_case_id, step_order, action.strip(), expected_result.strip()),
+        ).fetchone()
+    assert row is not None
+    return dict(row)

@@ -30,9 +30,10 @@
 | Requirements routes | `app/routers/requirements.py` | `GET`/`POST /requirements` (optional `epic_id`, `sprint_id`) |
 | Epics routes | `app/routers/epics.py` | `GET`/`POST /epics` |
 | Sprints routes | `app/routers/sprints.py` | `GET`/`POST /sprints` |
+| Test cases & steps routes | `app/routers/test_cases.py` | `GET`/`POST /test-cases`, `POST /test-cases/steps`; pytest collects this file too, so no function name may start with `test` |
 | HTML templates | `app/templates/*.html` | Server-rendered Turkish UI with inline CSS (no external CDNs) |
 | Config / secrets | environment only | Key names in `docs/ARCHITECTURE.md`; values live in VibeHub service settings, never in git |
-| Tests | `tests/test_app.py`, `tests/test_epics_sprints.py` | `pytest` + `TestClient` checks |
+| Tests | `tests/test_app.py`, `tests/test_epics_sprints.py`, `tests/test_test_cases.py` | `pytest` + `TestClient` checks |
 | Platform samples | `.vibehub/samples/` | Reference only — not the deployable app |
 | Agent maps | `AGENTS.md`, `PRODUCT.md`, `docs/` | Thin indexes — same change-set as code |
 

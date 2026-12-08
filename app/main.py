@@ -7,7 +7,7 @@ from fastapi import FastAPI
 
 from app.db import init_db
 from app.redis_client import close_redis_client
-from app.routers import dashboard, epics, health, projects, requirements, sprints
+from app.routers import dashboard, epics, health, projects, requirements, sprints, test_cases
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
 log = logging.getLogger("app.main")
@@ -35,3 +35,4 @@ app.include_router(projects.router)
 app.include_router(requirements.router)
 app.include_router(epics.router)
 app.include_router(sprints.router)
+app.include_router(test_cases.router)
