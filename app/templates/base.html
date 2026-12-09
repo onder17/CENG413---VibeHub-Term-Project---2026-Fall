@@ -30,16 +30,13 @@
       <video
         id="site-intro-video"
         class="site-intro-video"
+        autoplay
         playsinline
         preload="none"
         poster="/static/media/pobs-mascot.png?v={{ static_version('media/pobs-mascot.png') }}"
       >
         <source src="/static/media/pobs-intro.mp4?v={{ static_version('media/pobs-intro.mp4') }}" type="video/mp4">
       </video>
-      <div class="site-intro-actions" id="site-intro-actions" hidden>
-        <button type="button" class="site-intro-action" id="site-intro-play">{{ t("intro.play", lang) }}</button>
-        <button type="button" class="site-intro-action site-intro-action-secondary" id="site-intro-skip">{{ t("intro.skip", lang) }}</button>
-      </div>
     </section>
   </template>
 

@@ -140,41 +140,8 @@ code {
   height: 100vh;
   height: 100dvh;
   object-fit: cover;
+  object-position: center;
   background: #000;
-}
-
-.site-intro-actions[hidden] {
-  display: none !important;
-}
-
-.site-intro-actions {
-  position: absolute;
-  right: clamp(1rem, 3vw, 2.5rem);
-  bottom: clamp(1rem, 3vh, 2.5rem);
-  z-index: 1;
-  display: flex;
-  gap: 0.65rem;
-}
-
-.site-intro-action {
-  padding: 0.65rem 0.95rem;
-  border: 1px solid rgba(125, 179, 255, 0.55);
-  border-radius: 8px;
-  background: rgba(7, 13, 28, 0.82);
-  color: var(--text);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  backdrop-filter: blur(10px);
-}
-
-.site-intro-action:hover {
-  background: rgba(20, 48, 94, 0.94);
-}
-
-.site-intro-action-secondary {
-  background: rgba(7, 13, 28, 0.62);
-  color: #cbd5e1;
 }
 
 body.site-intro-open {
