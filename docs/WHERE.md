@@ -35,8 +35,9 @@
 | Test result history & creation | `app/routers/test_results.py` | `GET`/`POST /test-results`; functions in this module must not start with `test` because pytest may collect the module |
 | Traceability view | `app/routers/traceability.py` | `GET /traceability`; latest result per test case |
 | Role & language bars | `app/main.py`, `app/templates/base.html` | Left vertical sidebar (`aside.app-sidebar`) + top bar (`header.app-topbar`) with `POST /set-role` and `POST /set-lang` |
+| POBS brand & opening video | `app/templates/base.html`, `app/static/js/site-intro.js`, `app/static/css/main.css`, `app/static/media/` | Mascot replaces sidebar text brand; fullscreen video fills the viewport and plays once per browser session, then is omitted from rendered pages |
 | HTML templates | `app/templates/*.html` | Server-rendered Turkish dark SaaS UI extending `base.html` (no external CDNs) |
-| Static frontend assets | `app/static/css/`, `app/static/js/` | `main.css` dark theme, `gradient-ascii.css` fallback/layering, `gradient-ascii.js` WebGL2 engine |
+| Static frontend assets | `app/static/css/`, `app/static/js/`, `app/static/media/` | Shared styles, WebGL2 background, intro behavior, mascot image and local video |
 | Config / secrets | environment only | Key names in `docs/ARCHITECTURE.md`; values live in VibeHub service settings, never in git |
 | Tests | `tests/test_app.py`, `tests/test_epics_sprints.py`, `tests/test_test_cases.py`, `tests/test_test_results.py`, `tests/test_i18n_layout.py` | `pytest` + `TestClient` checks |
 | Platform samples | `.vibehub/samples/` | Reference only — not the deployable app |

@@ -18,11 +18,33 @@
   </div>
   <div class="gradient-ascii-vignette" aria-hidden="true"></div>
 
+  <template id="site-intro-template">
+    <section
+      id="site-intro"
+      class="site-intro"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ t('brand.title', lang) }}"
+      hidden
+    >
+      <video
+        id="site-intro-video"
+        class="site-intro-video"
+        playsinline
+        preload="none"
+        poster="/static/media/pobs-mascot.png"
+      >
+        <source src="/static/media/pobs-intro.mp4" type="video/mp4">
+      </video>
+    </section>
+  </template>
+
   <div class="app-shell">
     <aside id="app-sidebar" class="app-sidebar">
       <div class="sidebar-brand">
-        <a class="brand" href="/">{{ t("brand.title", lang) }}</a>
-        <div class="brand-sub">{{ t("brand.subtitle", lang) }}</div>
+        <a class="brand" href="/" aria-label="{{ t('brand.title', lang) }}">
+          <img class="brand-logo" src="/static/media/pobs-mascot.png" alt="{{ t('brand.title', lang) }}">
+        </a>
       </div>
       <nav class="sidebar-nav" aria-label="{{ t('nav.aria', lang) }}">
         <a href="/" class="{% if active_page == 'dashboard' %}active{% endif %}">{{ t("nav.dashboard", lang) }}</a>
@@ -102,6 +124,7 @@
       }
     })();
   </script>
+  <script defer src="/static/js/site-intro.js"></script>
   <script defer src="/static/js/gradient-ascii.js"></script>
 </body>
 </html>
