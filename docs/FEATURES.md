@@ -18,7 +18,7 @@
 | test-results | shipped | Test senaryosuna bağlı Geçti/Kaldı/Bloke sonucu, yürüten, notlar ve geçmiş listesi | `app/routers/test_results.py` | test-cases-crud | — | `app/db.py` |
 | role-selector | shipped | Üst çubukta PM/BA/QA arayüz tercihi, güvenli cookie ve role göre kısa yönlendirme | `app/main.py`, `app/templates/base.html` | — | — | `app/main.py` |
 | dark-saas-ui | shipped | Sol dikey kenar çubuğu, üst rol/dil çubuğu, `#0842a5` WebGL2 `GradientASCII` arka planı ve koyu yarı saydam SaaS teması | `app/static/`, `app/templates/base.html` | — | — | `app/static/js/gradient-ascii.js` |
-| pobs-brand-intro | shipped | Ölçüsü sabitlenmiş POBS maskotu ve oturum başına bir kez ekranı dolduran intro; oran farkında kenar çubuklarını kaldırmak için görüntüyü ortalayarak hafifçe kırpar, hata veya autoplay engelinde uygulamayı açar | `app/templates/base.html`, `app/static/js/site-intro.js`, `app/static/css/main.css`, `app/templating.py` | dark-saas-ui | — | `app/templates/base.html` |
+| pobs-brand-intro | shipped | Ölçüsü sabitlenmiş POBS maskotu ve oturum başına bir kez ekranı dolduran intro; oran farkında ortalanmış kırpma kullanır ve sesli autoplay engelinde sessiz oynatmayı dener, media hatasında uygulamayı açar | `app/templates/base.html`, `app/static/js/site-intro.js`, `app/static/css/main.css`, `app/templating.py` | dark-saas-ui | — | `app/templates/base.html` |
 | i18n-tr-en | shipped | `POST /set-lang` çerezi ve merkezi `app/i18n.py` sözlüğü ile tüm sayfalarda TR/EN çift dil desteği | `app/i18n.py`, `app/main.py`, `app/templating.py` | — | — | `app/i18n.py` |
 
 ## Status values

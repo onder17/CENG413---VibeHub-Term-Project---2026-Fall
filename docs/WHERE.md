@@ -35,7 +35,7 @@
 | Test result history & creation | `app/routers/test_results.py` | `GET`/`POST /test-results`; functions in this module must not start with `test` because pytest may collect the module |
 | Traceability view | `app/routers/traceability.py` | `GET /traceability`; latest result per test case |
 | Role & language bars | `app/main.py`, `app/templates/base.html` | Left vertical sidebar (`aside.app-sidebar`) + top bar (`header.app-topbar`) with `POST /set-role` and `POST /set-lang` |
-| POBS brand & opening video | `app/templates/base.html`, `app/static/js/site-intro.js`, `app/static/css/main.css`, `app/static/media/`, `app/templating.py` | Sidebar mascot has a bounded intrinsic size; full-screen intro plays once per browser session without controls, covers the viewport with centered cropping to remove aspect-ratio bars, and dismisses safely if playback fails; asset URLs are fingerprinted |
+| POBS brand & opening video | `app/templates/base.html`, `app/static/js/site-intro.js`, `app/static/css/main.css`, `app/static/media/`, `app/templating.py` | Sidebar mascot has a bounded intrinsic size; full-screen intro plays once per browser session without controls, covers the viewport with centered cropping, retries muted if audible autoplay is blocked, and dismisses safely if media playback fails; asset URLs are fingerprinted |
 | HTML templates | `app/templates/*.html` | Server-rendered Turkish dark SaaS UI extending `base.html` (no external CDNs) |
 | Static frontend assets | `app/static/css/`, `app/static/js/`, `app/static/media/` | Shared styles, WebGL2 background, intro behavior, mascot image and local video |
 | Config / secrets | environment only | Key names in `docs/ARCHITECTURE.md`; values live in VibeHub service settings, never in git |

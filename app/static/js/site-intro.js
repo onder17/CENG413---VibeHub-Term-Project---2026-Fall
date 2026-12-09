@@ -3,8 +3,8 @@
 
   var template = document.getElementById("site-intro-template");
   var app = document.querySelector(".app-shell");
-  var sessionKey = "pobs_intro_visit_state_v2";
-  var fallbackCookie = "pobs_intro_visit_state_v2";
+  var sessionKey = "pobs_intro_visit_state_v3";
+  var fallbackCookie = "pobs_intro_visit_state_v3";
 
   if (!template || !app) return;
 
@@ -14,6 +14,7 @@
   try {
     storedState = window.sessionStorage.getItem(sessionKey);
     // Do not honor stale values written by previous implementations.
+    window.sessionStorage.removeItem("pobs_intro_visit_state_v2");
     window.sessionStorage.removeItem("pobs_intro_visit_state_v1");
     window.sessionStorage.removeItem("pobs_intro_seen");
     window.sessionStorage.removeItem("pobs-intro-seen");
@@ -85,17 +86,36 @@
 
   // Never leave the app inert if media stalls or the browser rejects autoplay.
   var fallbackTimer = window.setTimeout(function () { finishIntro(false); }, 20000);
-  video.muted = false;
   video.addEventListener("ended", function () { finishIntro(true); }, { once: true });
   video.addEventListener("error", function () { finishIntro(false); }, { once: true });
-  var attempt;
-  try {
-    attempt = video.play();
-  } catch (_error) {
-    finishIntro(false);
-    return;
+
+  function playIntro(mutedFallback) {
+    if (finished) return;
+
+    var attempt;
+    try {
+      attempt = video.play();
+    } catch (_error) {
+      retryMutedOrFinish(mutedFallback);
+      return;
+    }
+    if (attempt && typeof attempt.catch === "function") {
+      attempt.catch(function () { retryMutedOrFinish(mutedFallback); });
+    }
   }
-  if (attempt && typeof attempt.catch === "function") {
-    attempt.catch(function () { finishIntro(false); });
+
+  function retryMutedOrFinish(mutedFallback) {
+    if (finished) return;
+    if (mutedFallback) {
+      finishIntro(false);
+      return;
+    }
+    // Audible autoplay can be blocked per origin by the browser. Keep the
+    // intro visible without asking the user to interact with a player control.
+    video.muted = true;
+    playIntro(true);
   }
+
+  video.muted = false;
+  playIntro(false);
 })();
