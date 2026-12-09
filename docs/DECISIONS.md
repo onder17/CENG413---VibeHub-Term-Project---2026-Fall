@@ -7,8 +7,8 @@
 ### 2026-12-09 — POBS mascot and session intro
 
 - **Context:** The vibe-coder requested the POBS mascot in the sidebar brand area and a full-screen welcome video on site entry.
-- **Decision:** Serve both assets locally from `app/static/media/`; attempt audible playback once per browser session, mark it seen before playback, and omit the video from later rendered pages. Size it to cover the viewport without overlay controls.
-- **Consequences:** Reloads and internal navigation do not replay or request the video during the same browser session; there is no external media/CDN dependency.
+- **Decision:** Serve both assets locally from `app/static/media/`; attempt audible playback once per browser session and mark completion only on the media `ended` event. If audible autoplay fails, leave the poster visible with accessible play and skip actions. Fingerprint static asset URLs to prevent stale browser/proxy caches, and bound the sidebar logo using intrinsic dimensions and CSS.
+- **Consequences:** Reloads and internal navigation do not replay the intro during the same browser session; users can start playback after a gesture or continue to the app if playback is unavailable. Static assets remain local with no external media/CDN dependency.
 - **Status:** accepted
 
 ### 2026-12-09 — Vanilla JS WebGL2 GradientASCII background + external static CSS

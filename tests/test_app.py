@@ -96,6 +96,6 @@ def test_static_assets_and_gradient_ascii_shell_served(monkeypatch):
             assert resp.status_code == 200
             assert 'id="gradient-ascii-bg"' in resp.text
             assert 'aria-hidden="true"' in resp.text
-            assert 'href="/static/css/gradient-ascii.css"' in resp.text
-            assert 'href="/static/css/main.css"' in resp.text
-            assert 'src="/static/js/gradient-ascii.js"' in resp.text
+            assert 'href="/static/css/gradient-ascii.css?v=' in resp.text
+            assert 'href="/static/css/main.css?v=' in resp.text
+            assert 'src="/static/js/gradient-ascii.js?v=' in resp.text

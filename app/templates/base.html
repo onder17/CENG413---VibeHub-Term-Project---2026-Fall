@@ -9,8 +9,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ t("meta.site_title", lang) }}{% endblock %}</title>
-  <link rel="stylesheet" href="/static/css/gradient-ascii.css">
-  <link rel="stylesheet" href="/static/css/main.css">
+  <link rel="stylesheet" href="/static/css/gradient-ascii.css?v={{ static_version('css/gradient-ascii.css') }}">
+  <link rel="stylesheet" href="/static/css/main.css?v={{ static_version('css/main.css') }}">
 </head>
 <body>
   <div id="gradient-ascii-bg" class="gradient-ascii-container gradient-ascii-fallback" aria-hidden="true">
@@ -32,10 +32,14 @@
         class="site-intro-video"
         playsinline
         preload="none"
-        poster="/static/media/pobs-mascot.png"
+        poster="/static/media/pobs-mascot.png?v={{ static_version('media/pobs-mascot.png') }}"
       >
-        <source src="/static/media/pobs-intro.mp4" type="video/mp4">
+        <source src="/static/media/pobs-intro.mp4?v={{ static_version('media/pobs-intro.mp4') }}" type="video/mp4">
       </video>
+      <div class="site-intro-actions" id="site-intro-actions" hidden>
+        <button type="button" class="site-intro-action" id="site-intro-play">{{ t("intro.play", lang) }}</button>
+        <button type="button" class="site-intro-action site-intro-action-secondary" id="site-intro-skip">{{ t("intro.skip", lang) }}</button>
+      </div>
     </section>
   </template>
 
@@ -43,7 +47,7 @@
     <aside id="app-sidebar" class="app-sidebar">
       <div class="sidebar-brand">
         <a class="brand" href="/" aria-label="{{ t('brand.title', lang) }}">
-          <img class="brand-logo" src="/static/media/pobs-mascot.png" alt="{{ t('brand.title', lang) }}">
+          <img class="brand-logo" width="200" height="185" src="/static/media/pobs-mascot.png?v={{ static_version('media/pobs-mascot.png') }}" alt="{{ t('brand.title', lang) }}">
         </a>
       </div>
       <nav class="sidebar-nav" aria-label="{{ t('nav.aria', lang) }}">
@@ -124,7 +128,7 @@
       }
     })();
   </script>
-  <script defer src="/static/js/site-intro.js"></script>
-  <script defer src="/static/js/gradient-ascii.js"></script>
+  <script defer src="/static/js/site-intro.js?v={{ static_version('js/site-intro.js') }}"></script>
+  <script defer src="/static/js/gradient-ascii.js?v={{ static_version('js/gradient-ascii.js') }}"></script>
 </body>
 </html>

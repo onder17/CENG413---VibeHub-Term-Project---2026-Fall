@@ -50,8 +50,8 @@
   // Expire the old cookie; it is never consulted for display decisions.
   document.cookie = "pobs_intro_seen=; Max-Age=0; Path=/; SameSite=Lax";
 
-  if (["started", "completed", "failed"].indexOf(storedState) !== -1) return;
-  if (!canUseSessionStorage && ["started", "completed", "failed"].indexOf(fallbackState) !== -1) return;
+  if (["started", "completed", "skipped"].indexOf(storedState) !== -1) return;
+  if (!canUseSessionStorage && ["started", "completed", "skipped"].indexOf(fallbackState) !== -1) return;
 
   // Record an attempt before playback to prevent reloads from replaying it.
   // Completion is recorded separately and only after the media's `ended` event.
@@ -61,8 +61,11 @@
   document.body.appendChild(fragment);
   var overlay = document.getElementById("site-intro");
   var video = document.getElementById("site-intro-video");
-  if (!overlay || !video) {
-    saveVisitState("failed");
+  var actions = document.getElementById("site-intro-actions");
+  var playButton = document.getElementById("site-intro-play");
+  var skipButton = document.getElementById("site-intro-skip");
+  if (!overlay || !video || !actions || !playButton || !skipButton) {
+    saveVisitState("skipped");
     return;
   }
 
@@ -74,18 +77,46 @@
   function finishIntro(completed) {
     if (finished) return;
     finished = true;
-    saveVisitState(completed ? "completed" : "failed");
+    window.clearTimeout(fallbackTimer);
+    if (completed) saveVisitState("completed");
     video.pause();
     overlay.hidden = true;
     app.inert = false;
     document.body.classList.remove("site-intro-open");
   }
 
+  function showPlaybackFallback() {
+    actions.hidden = false;
+    playButton.focus();
+  }
+
+  var fallbackTimer = window.setTimeout(showPlaybackFallback, 8000);
+  video.addEventListener("playing", function () {
+    window.clearTimeout(fallbackTimer);
+    actions.hidden = true;
+  });
+
+  function playFromUserGesture() {
+    actions.hidden = true;
+    var attempt;
+    try {
+      attempt = video.play();
+    } catch (_error) {
+      showPlaybackFallback();
+      return;
+    }
+    if (attempt && typeof attempt.catch === "function") {
+      attempt.catch(showPlaybackFallback);
+    }
+  }
+
   video.muted = false;
   video.addEventListener("ended", function () { finishIntro(true); }, { once: true });
-  video.addEventListener("error", function () { finishIntro(false); }, { once: true });
-  var attempt = video.play();
-  if (attempt && typeof attempt.catch === "function") {
-    attempt.catch(function () { finishIntro(false); });
-  }
+  video.addEventListener("error", showPlaybackFallback);
+  playButton.addEventListener("click", playFromUserGesture);
+  skipButton.addEventListener("click", function () {
+    saveVisitState("skipped");
+    finishIntro(false);
+  });
+  playFromUserGesture();
 })();
