@@ -8,6 +8,9 @@ FROM python:3.12-slim AS runtime
 WORKDIR /app
 RUN apt-get update \
  && apt-get upgrade -y --no-install-recommends \
+ && apt-get install -y --no-install-recommends \
+      libc-bin=2.41-12+deb13u6 \
+      libc6=2.41-12+deb13u6 \
  && rm -rf /var/lib/apt/lists/* \
  && python -m pip uninstall -y pip \
  && groupadd -r appgroup && useradd -r -g appgroup -u 1000 appuser
