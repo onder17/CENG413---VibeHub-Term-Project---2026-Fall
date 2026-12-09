@@ -5,12 +5,12 @@
 {% block content %}
 <h1>Gereksinim, Sprint ve Test Takip Sistemi</h1>
 <p class="subtitle">
-  Proje Yöneticisi (PM), İş Analisti (BA) ve QA Analisti rolleri için uçtan uca izlenebilirlik iskeleti (Dilim 1).
+  PM, BA ve QA rolleri için proje kayıtlarından test sonuçlarına kadar uçtan uca izlenebilirlik.
 </p>
 
 {% if not db_configured %}
 <div class="alert alert-warn">
-  Veritabanı bağlantısı (<code>DATABASE_URL</code>) henüz yapılandırılmadı. Uygulama ve sağlık uçları çalışıyor; proje ve gereksinim kayıtları için PostgreSQL bağlantısı gereklidir.
+  Veritabanı bağlantısı (<code>DATABASE_URL</code>) henüz yapılandırılmadı. Sayfalar görüntülenebilir; kayıtları listelemek ve kaydetmek için PostgreSQL bağlantısı gereklidir.
 </div>
 {% elif counts is none %}
 <div class="alert alert-err">
@@ -30,29 +30,42 @@
     <a class="btn" href="/requirements">Gereksinimlere Git</a>
   </div>
   <div class="card">
-    <div class="muted">Hedef Roller</div>
-    <p style="margin: 0.5rem 0 0;">
-      <strong>PM</strong> · <strong>BA</strong> · <strong>QA</strong>
-    </p>
-    <p class="muted" style="margin: 0.35rem 0 0;">Sprint ve test yürütme modülleri sonraki dilimlerde eklenecektir.</p>
+    <div class="muted">Kayıtlı Epikler</div>
+    <div class="stat-num">{{ counts.epics if counts is not none else "—" }}</div>
+    <a class="btn" href="/epics">Epiklere Git</a>
+  </div>
+  <div class="card">
+    <div class="muted">Kayıtlı Sprintler</div>
+    <div class="stat-num">{{ counts.sprints if counts is not none else "—" }}</div>
+    <a class="btn" href="/sprints">Sprintlere Git</a>
+  </div>
+  <div class="card">
+    <div class="muted">Test Senaryoları</div>
+    <div class="stat-num">{{ counts.test_cases if counts is not none else "—" }}</div>
+    <a class="btn" href="/test-cases">Senaryolara Git</a>
+  </div>
+  <div class="card">
+    <div class="muted">Test Sonuçları</div>
+    <div class="stat-num">{{ counts.test_results if counts is not none else "—" }}</div>
+    <a class="btn" href="/test-results">Sonuçlara Git</a>
   </div>
 </div>
 
 <div class="card">
   <h2>Çekirdek İzlenebilirlik Modeli</h2>
-  <p class="muted">Tüm proje verileri aşağıdaki hiyerarşiyi takip edecek şekilde tasarlanmıştır:</p>
+  <p class="muted">Kayıtları tek tabloda incelemek için <a href="/traceability">İzlenebilirlik</a> sayfasını açın.</p>
   <div class="trace-chain" aria-label="İzlenebilirlik zinciri">
     <span class="trace-node">Proje (Project)</span>
     <span>→</span>
     <span class="trace-node">Epic</span>
     <span>→</span>
+    <span class="trace-node">Sprint</span>
+    <span>→</span>
     <span class="trace-node">Gereksinim (Requirement)</span>
     <span>→</span>
     <span class="trace-node">Test Senaryosu (Test Case)</span>
     <span>→</span>
-    <span class="trace-node">Test Adımı (Test Step)</span>
-    <span>→</span>
-    <span class="trace-node">Test Sonucu (Test Result)</span>
+    <span class="trace-node">Son Test Durumu</span>
   </div>
 </div>
 {% endblock %}

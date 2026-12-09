@@ -16,13 +16,13 @@ CENG413 dönem projesi için geliştirilen **Gereksinim, Sprint ve Test Takip Si
 
 ## Rules (agreed with the vibe-coder)
 
-- **İzlenebilirlik modeli:** Çekirdek hiyerarşi `Project -> Epic -> Requirement -> Test Case -> Test Step -> Test Result` zincirini izler (Dilim 1'de `Project` ve `Requirement` CRUD ile temel iskelet kurulmuştur).
-- **Rol kapsamı:** Sistem 3 ana role (PM, BA, QA Analisti) yönelik tasarlanır.
+- **İzlenebilirlik modeli:** Proje kayıtları `Project -> Epic -> Sprint -> Requirement -> Test Case -> Test Result` zincirinde izlenir; her test senaryosunun çalıştırma geçmişi ve en güncel durumu gösterilir.
+- **Rol kapsamı:** Sistem 3 ana role (PM, BA, QA Analisti) yönelik tasarlanır; rol seçici yalnızca arayüz yönlendirmesini değiştirir, yetkilendirme sağlamaz.
+- **Test sonucu:** Sonuç durumu `Geçti`, `Kaldı` veya `Bloke` olarak kaydedilir; yürüten kişi/rol, notlar ve yürütme zamanı test senaryosuyla birlikte tutulur.
 - **Ortam güvenliği:** `DATABASE_URL` ve `REDIS_URL` gibi gizli bağlantı dizeleri hiçbir sayfada, logda veya kaynak kodda gösterilmez; yalnızca yapılandırma durumu ve erişilebilirlik bilgisi sunulur.
 - **Başlangıç dayanıklılığı:** Yerel geliştirmede `DATABASE_URL` tanımlı olmasa bile uygulama ve `/healthz`, `/readyz` sağlık uçları çökmeden çalışır.
 
 ## Out of scope (for now)
 
-- Test Result modülü (sonraki dilimlerde eklenecek)
 - Canlı durum hesaplama (live status calculation)
-- Kullanıcı girişi / SSO ve rol bazlı yetkilendirme (sonraki dilimlerde eklenecek)
+- Kullanıcı girişi / SSO ve rol bazlı yetkilendirme (rol seçici yalnızca arayüz tercihidir)

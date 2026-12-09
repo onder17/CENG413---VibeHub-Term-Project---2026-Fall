@@ -35,6 +35,8 @@ probes, lost data, or duplicate side effects after a deploy.
 - Keep runtime dependencies pinned with exact `==` versions in `requirements.txt`; keep test dependencies separate in `requirements-dev.txt`.
 - Never expose `DATABASE_URL`, `REDIS_URL`, or any credential/token value in HTML, JSON responses, or logs.
 - Allow the application and `/healthz` / `/readyz` to start cleanly when `DATABASE_URL` is unset.
+- Keep GET pages available without `DATABASE_URL`; database-writing POST routes return `503` until it is configured.
+- Treat the `active_role` cookie as an interface preference only; never use it for authorization.
 - Maintain modular router/service boundaries (`app/routers/`, `app/db.py`, `app/templates/`) for 4-person parallel development.
 
 ## Project — must not
@@ -47,4 +49,4 @@ probes, lost data, or duplicate side effects after a deploy.
 ## Non-goals (for now)
 
 - SSO/authentication middleware and role enforcement (planned for later slices)
-- Test Results and live status calculation (planned for later slices)
+- Live status calculation beyond the latest recorded test result

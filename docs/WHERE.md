@@ -31,9 +31,12 @@
 | Epics routes | `app/routers/epics.py` | `GET`/`POST /epics` |
 | Sprints routes | `app/routers/sprints.py` | `GET`/`POST /sprints` |
 | Test cases & steps routes | `app/routers/test_cases.py` | `GET`/`POST /test-cases`, `POST /test-cases/steps`; pytest collects this file too, so no function name may start with `test` |
+| Test result history & creation | `app/routers/test_results.py` | `GET`/`POST /test-results`; functions in this module must not start with `test` because pytest may collect the module |
+| Traceability view | `app/routers/traceability.py` | `GET /traceability`; latest result per test case |
+| Role selector | `app/main.py`, `app/templates/base.html` | `POST /set-role`; display preference only, not authorization |
 | HTML templates | `app/templates/*.html` | Server-rendered Turkish UI with inline CSS (no external CDNs) |
 | Config / secrets | environment only | Key names in `docs/ARCHITECTURE.md`; values live in VibeHub service settings, never in git |
-| Tests | `tests/test_app.py`, `tests/test_epics_sprints.py`, `tests/test_test_cases.py` | `pytest` + `TestClient` checks |
+| Tests | `tests/test_app.py`, `tests/test_epics_sprints.py`, `tests/test_test_cases.py`, `tests/test_test_results.py` | `pytest` + `TestClient` checks |
 | Platform samples | `.vibehub/samples/` | Reference only — not the deployable app |
 | Agent maps | `AGENTS.md`, `PRODUCT.md`, `docs/` | Thin indexes — same change-set as code |
 

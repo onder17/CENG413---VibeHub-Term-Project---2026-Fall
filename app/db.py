@@ -11,6 +11,8 @@ from app.config import get_database_url
 
 log = logging.getLogger("app.db")
 
+TEST_RESULT_STATUSES = ("Geçti", "Kaldı", "Bloke")
+
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS projects (
     id SERIAL PRIMARY KEY,
@@ -83,6 +85,9 @@ CREATE TABLE IF NOT EXISTS test_results (
     executed_by TEXT NOT NULL DEFAULT '',
     executed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS idx_test_results_case_latest
+    ON test_results (test_case_id, executed_at DESC, id DESC);
 """
 
 
@@ -135,6 +140,32 @@ def get_dashboard_counts() -> dict[str, int] | None:
         }
     except Exception as exc:
         log.warning("db: count query failed (%s)", type(exc).__name__)
+        return None
+
+
+def get_dashboard_summary_counts() -> dict[str, int] | None:
+    """Return summary counts for every traceability level, or None without a DB."""
+    dsn = get_database_url()
+    if not dsn:
+        return None
+    try:
+        with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+            row = conn.execute(
+                """
+                SELECT
+                    (SELECT COUNT(*) FROM projects) AS projects,
+                    (SELECT COUNT(*) FROM epics) AS epics,
+                    (SELECT COUNT(*) FROM sprints) AS sprints,
+                    (SELECT COUNT(*) FROM requirements) AS requirements,
+                    (SELECT COUNT(*) FROM test_cases) AS test_cases,
+                    (SELECT COUNT(*) FROM test_results) AS test_results
+                """
+            ).fetchone()
+        if row is None:
+            return None
+        return {key: int(row[key]) for key in row}
+    except Exception as exc:
+        log.warning("db: summary count query failed (%s)", type(exc).__name__)
         return None
 
 
@@ -433,3 +464,97 @@ def create_test_step(
         ).fetchone()
     assert row is not None
     return dict(row)
+
+
+def list_test_results() -> list[dict[str, Any]]:
+    """Return test result history with its test case, requirement, and project."""
+    dsn = get_database_url()
+    if not dsn:
+        return []
+    with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+        return list(
+            conn.execute(
+                """
+                SELECT tr.id, tr.test_case_id, tr.status, tr.notes,
+                       tr.executed_by, tr.executed_at,
+                       tc.title AS test_case_title, tc.requirement_id,
+                       r.code AS requirement_code, r.title AS requirement_title,
+                       p.code AS project_code, p.name AS project_name
+                FROM test_results tr
+                JOIN test_cases tc ON tc.id = tr.test_case_id
+                JOIN requirements r ON r.id = tc.requirement_id
+                JOIN projects p ON p.id = r.project_id
+                ORDER BY tr.executed_at DESC, tr.id DESC
+                """
+            ).fetchall()
+        )
+
+
+def create_test_result(
+    test_case_id: int,
+    status: str,
+    notes: str = "",
+    executed_by: str = "",
+) -> dict[str, Any]:
+    """Insert a result for an existing test case without changing the table schema."""
+    dsn = get_database_url()
+    if not dsn:
+        raise RuntimeError("DATABASE_URL is not configured")
+    if status not in TEST_RESULT_STATUSES:
+        raise ValueError("invalid test result status")
+    with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+        parent = conn.execute(
+            "SELECT 1 FROM test_cases WHERE id = %s",
+            (test_case_id,),
+        ).fetchone()
+        if parent is None:
+            raise ValueError("test case does not exist")
+        row = conn.execute(
+            """
+            INSERT INTO test_results
+                (test_case_id, status, notes, executed_by)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id, test_case_id, status, notes, executed_by, executed_at
+            """,
+            (test_case_id, status, notes.strip(), executed_by.strip()),
+        ).fetchone()
+    assert row is not None
+    return dict(row)
+
+
+def list_traceability_rows() -> list[dict[str, Any]]:
+    """Return the project-to-test chain with the latest result for each test case."""
+    dsn = get_database_url()
+    if not dsn:
+        return []
+    with psycopg.connect(dsn, connect_timeout=3, row_factory=dict_row) as conn:
+        return list(
+            conn.execute(
+                """
+                SELECT p.id AS project_id, p.code AS project_code, p.name AS project_name,
+                       e.id AS epic_id, e.title AS epic_title,
+                       s.id AS sprint_id, s.name AS sprint_name,
+                       r.id AS requirement_id, r.code AS requirement_code,
+                       r.title AS requirement_title,
+                       tc.id AS test_case_id, tc.title AS test_case_title,
+                       latest.id AS test_result_id,
+                       latest.status AS latest_test_status,
+                       latest.notes AS latest_test_notes,
+                       latest.executed_by AS latest_executed_by,
+                       latest.executed_at AS latest_executed_at
+                FROM projects p
+                LEFT JOIN requirements r ON r.project_id = p.id
+                LEFT JOIN epics e ON e.id = r.epic_id
+                LEFT JOIN sprints s ON s.id = r.sprint_id
+                LEFT JOIN test_cases tc ON tc.requirement_id = r.id
+                LEFT JOIN LATERAL (
+                    SELECT tr.id, tr.status, tr.notes, tr.executed_by, tr.executed_at
+                    FROM test_results tr
+                    WHERE tr.test_case_id = tc.id
+                    ORDER BY tr.executed_at DESC, tr.id DESC
+                    LIMIT 1
+                ) AS latest ON TRUE
+                ORDER BY p.id, r.id NULLS FIRST, tc.id NULLS FIRST
+                """
+            ).fetchall()
+        )
