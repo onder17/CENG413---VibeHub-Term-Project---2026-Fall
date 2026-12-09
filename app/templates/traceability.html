@@ -1,54 +1,57 @@
 {% extends "base.html" %}
+{% set lang = get_lang(request) %}
 
-{% block title %}İzlenebilirlik — CENG413 İzlenebilirlik Platformu{% endblock %}
+{% block title %}{{ t("traceability.title", lang) }}{% endblock %}
 
 {% block content %}
-<h1>Uçtan Uca İzlenebilirlik</h1>
-<p class="subtitle">Proje, Epik, Sprint, Gereksinim, Test Senaryosu ve en güncel test durumunu tek tabloda izleyin.</p>
+<h1>{{ t("traceability.h1", lang) }}</h1>
+<p class="subtitle">{{ t("traceability.subtitle", lang) }}</p>
 
 {% if not db_configured %}
 <div class="alert alert-warn">
-  <code>DATABASE_URL</code> tanımlı olmadığı için izlenebilirlik kayıtları listelenemiyor.
+  {{ t("traceability.db_warn", lang) }}
 </div>
 {% endif %}
 {% if db_error %}<div class="alert alert-err">{{ db_error }}</div>{% endif %}
 
 <div class="card">
-  <h2>İzlenebilirlik Zinciri</h2>
+  <h2>{{ t("traceability.list.h2", lang) }}</h2>
   {% if rows %}
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
-        <th>Proje</th>
-        <th>Epik</th>
-        <th>Sprint</th>
-        <th>Gereksinim</th>
-        <th>Test Senaryosu</th>
-        <th>Son Test Durumu</th>
+        <th>{{ t("traceability.list.col_project", lang) }}</th>
+        <th>{{ t("traceability.list.col_epic", lang) }}</th>
+        <th>{{ t("traceability.list.col_sprint", lang) }}</th>
+        <th>{{ t("traceability.list.col_req", lang) }}</th>
+        <th>{{ t("traceability.list.col_case", lang) }}</th>
+        <th>{{ t("traceability.list.col_latest", lang) }}</th>
       </tr>
     </thead>
     <tbody>
       {% for row in rows %}
       <tr>
         <td><strong>{{ row.project_code }}</strong><br><span class="muted">{{ row.project_name }}</span></td>
-        <td>{{ row.epic_title or "—" }}</td>
-        <td>{{ row.sprint_name or "—" }}</td>
-        <td>{% if row.requirement_id %}<strong>{{ row.requirement_code }}</strong><br><span class="muted">{{ row.requirement_title }}</span>{% else %}—{% endif %}</td>
-        <td>{{ row.test_case_title or "—" }}</td>
+        <td>{{ row.epic_title or t("common.dash", lang) }}</td>
+        <td>{{ row.sprint_name or t("common.dash", lang) }}</td>
+        <td>{% if row.requirement_id %}<strong>{{ row.requirement_code }}</strong><br><span class="muted">{{ row.requirement_title }}</span>{% else %}{{ t("common.dash", lang) }}{% endif %}</td>
+        <td>{{ row.test_case_title or t("common.dash", lang) }}</td>
         <td>
           {% if row.latest_test_status %}
-          <span class="badge {% if row.latest_test_status == 'Geçti' %}badge-ok{% elif row.latest_test_status == 'Kaldı' %}badge-err{% else %}badge-warn{% endif %}">{{ row.latest_test_status }}</span>
+          <span class="badge {% if row.latest_test_status == 'Geçti' %}badge-ok{% elif row.latest_test_status == 'Kaldı' %}badge-err{% else %}badge-warn{% endif %}">{{ t_value(row.latest_test_status, lang) }}</span>
           {% if row.latest_executed_at %}<div class="muted">{{ row.latest_executed_at.strftime("%d.%m.%Y %H:%M") }}</div>{% endif %}
-          {% else %}Henüz çalıştırılmadı{% endif %}
+          {% else %}{{ t("traceability.list.not_run", lang) }}{% endif %}
         </td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% elif db_configured and not db_error %}
-  <p class="muted">Henüz izlenebilirlik kaydı yok. Önce <a href="/projects">Proje</a>, <a href="/requirements">Gereksinim</a> ve <a href="/test-cases">Test Senaryosu</a> kayıtları ekleyin.</p>
+  <p class="muted">{{ t("traceability.list.empty_prefix", lang) }} <a href="/projects">{{ t("common.projects_link", lang) }}</a>, <a href="/requirements">{{ t("common.requirements_link", lang) }}</a>, <a href="/test-cases">{{ t("common.test_cases_link", lang) }}</a> {{ t("traceability.list.empty_suffix", lang) }}</p>
   {% else %}
-  <p class="muted">Veritabanı bağlantısı geldiğinde kayıt zinciri burada görünecektir.</p>
+  <p class="muted">{{ t("traceability.list.no_db", lang) }}</p>
   {% endif %}
 </div>
 {% endblock %}

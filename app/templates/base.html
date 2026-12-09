@@ -1,270 +1,107 @@
+{% set lang = get_lang(request) %}
+{% set next_lang = "en" if lang == "tr" else "tr" %}
+{% set return_path = request.url.path ~ ("?" ~ request.url.query if request.url.query else "") %}
+{% set active_role = request.cookies.get("active_role", "") %}
+{% if active_role not in ["PM", "BA", "QA"] %}{% set active_role = "" %}{% endif %}
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}CENG413 Gereksinim, Sprint ve Test Takip Sistemi{% endblock %}</title>
-  <style>
-    :root {
-      --bg: #f5f7fb;
-      --surface: #ffffff;
-      --text: #162032;
-      --muted: #5b667a;
-      --border: #dfe4ee;
-      --primary: #1f5eff;
-      --primary-hover: #1749cc;
-      --ok-bg: #e7f6ec;
-      --ok-text: #136f38;
-      --warn-bg: #fff5e5;
-      --warn-text: #8c5300;
-      --err-bg: #fdecec;
-      --err-text: #9c1c1c;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-wrap {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 0.9rem 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-    .brand {
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: var(--text);
-      text-decoration: none;
-    }
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    nav a {
-      text-decoration: none;
-      color: var(--muted);
-      padding: 0.4rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.92rem;
-      font-weight: 500;
-    }
-    nav a:hover { background: var(--bg); color: var(--text); }
-    nav a.active { background: var(--primary); color: #ffffff; }
-    main {
-      max-width: 1040px;
-      margin: 1.5rem auto;
-      padding: 0 1.25rem 2.5rem;
-    }
-    h1 { font-size: 1.55rem; margin: 0 0 0.5rem; }
-    h2 { font-size: 1.15rem; margin: 0 0 0.75rem; }
-    .subtitle { color: var(--muted); margin: 0 0 1.5rem; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.15rem 1.25rem;
-      margin-bottom: 1.25rem;
-    }
-    .stat-num {
-      font-size: 1.75rem;
-      font-weight: 700;
-      margin: 0.2rem 0;
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
-    .badge-err { background: var(--err-bg); color: var(--err-text); }
-    .alert {
-      padding: 0.85rem 1rem;
-      border-radius: 8px;
-      margin-bottom: 1rem;
-      font-size: 0.93rem;
-    }
-    .alert-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #f5d8a7; }
-    .alert-err { background: var(--err-bg); color: var(--err-text); border: 1px solid #f4bebe; }
-    .trace-chain {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
-    }
-    .trace-node {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 0.35rem 0.7rem;
-      border-radius: 6px;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-    }
-    th, td {
-      text-align: left;
-      padding: 0.65rem 0.75rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-    th { color: var(--muted); font-weight: 600; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.02em; }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.9rem;
-    }
-    label {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 0.3rem;
-    }
-    input, select, textarea {
-      width: 100%;
-      padding: 0.55rem 0.7rem;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font: inherit;
-      background: #ffffff;
-    }
-    textarea { min-height: 76px; resize: vertical; }
-    .btn {
-      display: inline-block;
-      margin-top: 0.75rem;
-      padding: 0.55rem 1.1rem;
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .btn:hover { background: var(--primary-hover); }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    .role-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.45rem;
-    }
-    .role-controls select {
-      width: auto;
-      min-width: 82px;
-      padding: 0.4rem 0.55rem;
-    }
-    .role-controls button {
-      padding: 0.42rem 0.7rem;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--surface);
-      color: var(--text);
-      font: inherit;
-      cursor: pointer;
-    }
-    .role-guidance {
-      max-width: 1040px;
-      margin: 0.75rem auto 0;
-      padding: 0 1.25rem;
-    }
-    .role-guidance-inner {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-      padding: 0.65rem 0.85rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-  </style>
+  <title>{% block title %}{{ t("meta.site_title", lang) }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/gradient-ascii.css">
+  <link rel="stylesheet" href="/static/css/main.css">
 </head>
 <body>
-  {% set active_role = request.cookies.get("active_role", "") %}
-  {% if active_role not in ["PM", "BA", "QA"] %}{% set active_role = "" %}{% endif %}
-  <header>
-    <div class="nav-wrap">
-      <a class="brand" href="/">CENG413 İzlenebilirlik Platformu</a>
-      <nav aria-label="Ana menü">
-        <a href="/" class="{% if active_page == 'dashboard' %}active{% endif %}">Ana Sayfa</a>
-        <a href="/projects" class="{% if active_page == 'projects' %}active{% endif %}">Projeler</a>
-        <a href="/epics" class="{% if active_page == 'epics' %}active{% endif %}">Epikler</a>
-        <a href="/sprints" class="{% if active_page == 'sprints' %}active{% endif %}">Sprintler</a>
-        <a href="/requirements" class="{% if active_page == 'requirements' %}active{% endif %}">Gereksinimler</a>
-        <a href="/test-cases" class="{% if active_page == 'test_cases' %}active{% endif %}">Test Senaryoları</a>
-        <a href="/test-results" class="{% if active_page == 'test_results' %}active{% endif %}">Test Sonuçları</a>
-        <a href="/traceability" class="{% if active_page == 'traceability' %}active{% endif %}">İzlenebilirlik</a>
-        <a href="/status" class="{% if active_page == 'status' %}active{% endif %}">Sistem Durumu</a>
+  <div id="gradient-ascii-bg" class="gradient-ascii-container gradient-ascii-fallback" aria-hidden="true">
+    <canvas class="gradient-ascii-canvas"></canvas>
+  </div>
+  <div class="gradient-ascii-vignette" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside id="app-sidebar" class="app-sidebar">
+      <div class="sidebar-brand">
+        <a class="brand" href="/">{{ t("brand.title", lang) }}</a>
+        <div class="brand-sub">{{ t("brand.subtitle", lang) }}</div>
+      </div>
+      <nav class="sidebar-nav" aria-label="{{ t('nav.aria', lang) }}">
+        <a href="/" class="{% if active_page == 'dashboard' %}active{% endif %}">{{ t("nav.dashboard", lang) }}</a>
+        <a href="/projects" class="{% if active_page == 'projects' %}active{% endif %}">{{ t("nav.projects", lang) }}</a>
+        <a href="/epics" class="{% if active_page == 'epics' %}active{% endif %}">{{ t("nav.epics", lang) }}</a>
+        <a href="/sprints" class="{% if active_page == 'sprints' %}active{% endif %}">{{ t("nav.sprints", lang) }}</a>
+        <a href="/requirements" class="{% if active_page == 'requirements' %}active{% endif %}">{{ t("nav.requirements", lang) }}</a>
+        <a href="/test-cases" class="{% if active_page == 'test_cases' %}active{% endif %}">{{ t("nav.test_cases", lang) }}</a>
+        <a href="/test-results" class="{% if active_page == 'test_results' %}active{% endif %}">{{ t("nav.test_results", lang) }}</a>
+        <a href="/traceability" class="{% if active_page == 'traceability' %}active{% endif %}">{{ t("nav.traceability", lang) }}</a>
+        <a href="/status" class="{% if active_page == 'status' %}active{% endif %}">{{ t("nav.status", lang) }}</a>
       </nav>
-      <form class="role-controls" method="post" action="/set-role">
-        <label class="sr-only" for="active-role">Aktif rol</label>
-        <select id="active-role" name="role" required>
-          <option value="" disabled {% if not active_role %}selected{% endif %}>Rol seç</option>
-          <option value="PM" {% if active_role == 'PM' %}selected{% endif %}>PM</option>
-          <option value="BA" {% if active_role == 'BA' %}selected{% endif %}>BA</option>
-          <option value="QA" {% if active_role == 'QA' %}selected{% endif %}>QA</option>
-        </select>
-        <input type="hidden" name="return_to" value="{{ request.url.path }}">
-        <button type="submit">Rolü uygula</button>
-        {% if active_role %}<span class="badge badge-ok">Aktif: {{ active_role }}</span>{% endif %}
-      </form>
-    </div>
-  </header>
-  {% if active_role %}
-  <div class="role-guidance">
-    <div class="role-guidance-inner">
-      {% if active_role == "PM" %}
-      PM odağı: Proje, Epik ve Sprint takibini yönetin.
-      {% elif active_role == "BA" %}
-      BA odağı: Gereksinimleri tanımlayın ve izlenebilirliği koruyun.
-      {% else %}
-      QA odağı: Test Senaryosu ve Test Sonuçlarını takip edin.
-      {% endif %}
+    </aside>
+
+    <div class="app-workspace">
+      <header class="app-topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-controls="app-sidebar" aria-expanded="false">
+              {{ t("nav.toggle", lang) }}
+            </button>
+            <form class="role-controls" method="post" action="/set-role">
+              <label class="sr-only" for="active-role">{{ t("role.label", lang) }}</label>
+              <select id="active-role" name="role" required>
+                <option value="" disabled {% if not active_role %}selected{% endif %}>{{ t("role.placeholder", lang) }}</option>
+                <option value="PM" {% if active_role == 'PM' %}selected{% endif %}>PM</option>
+                <option value="BA" {% if active_role == 'BA' %}selected{% endif %}>BA</option>
+                <option value="QA" {% if active_role == 'QA' %}selected{% endif %}>QA</option>
+              </select>
+              <input type="hidden" name="return_to" value="{{ return_path }}">
+              <button type="submit">{{ t("role.apply", lang) }}</button>
+              {% if active_role %}<span class="badge badge-ok">{{ t("role.active_prefix", lang) }} {{ active_role }}</span>{% endif %}
+            </form>
+          </div>
+          <div class="topbar-right">
+            <form class="lang-form" method="post" action="/set-lang">
+              <input type="hidden" name="lang" value="{{ next_lang }}">
+              <input type="hidden" name="return_to" value="{{ return_path }}">
+              <button
+                type="submit"
+                class="lang-toggle-btn"
+                aria-label="{{ t('lang.aria', lang) }}"
+                title="{{ t('lang.switch_title', lang) }}"
+              >
+                <span class="{% if lang == 'tr' %}lang-pill-active{% else %}lang-pill-other{% endif %}">TR</span>
+                <span class="lang-pill-other">/</span>
+                <span class="{% if lang == 'en' %}lang-pill-active{% else %}lang-pill-other{% endif %}">EN</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-main">
+        {% if active_role %}
+        <div class="role-guidance">
+          <div class="role-guidance-inner">
+            {{ t("role.guidance." ~ active_role, lang) }}
+          </div>
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
     </div>
   </div>
-  {% endif %}
-  <main>
-    {% block content %}{% endblock %}
-  </main>
+
+  <script>
+    (function () {
+      document.body.classList.add('js-ready');
+      var btn = document.getElementById('sidebar-toggle');
+      var sidebar = document.getElementById('app-sidebar');
+      if (btn && sidebar) {
+        btn.addEventListener('click', function () {
+          var open = sidebar.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+  <script defer src="/static/js/gradient-ascii.js"></script>
 </body>
 </html>

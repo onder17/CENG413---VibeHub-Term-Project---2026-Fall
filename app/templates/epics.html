@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% set lang = get_lang(request) %}
 
-{% block title %}Epikler — CENG413 İzlenebilirlik Platformu{% endblock %}
+{% block title %}{{ t("epics.title", lang) }}{% endblock %}
 
 {% block content %}
-<h1>Epikler</h1>
-<p class="subtitle">Bir projeye bağlı büyük iş paketlerini (Epic) oluşturun ve listeleyin.</p>
+<h1>{{ t("epics.h1", lang) }}</h1>
+<p class="subtitle">{{ t("epics.subtitle", lang) }}</p>
 
 {% if not db_configured %}
 <div class="alert alert-warn">
-  <code>DATABASE_URL</code> tanımlı olmadığı için epikler şu anda listelenemiyor veya kaydedilemiyor.
+  {{ t("epics.db_warn", lang) }}
 </div>
 {% endif %}
 
@@ -21,12 +22,12 @@
 {% endif %}
 
 <div class="card">
-  <h2>Yeni Epik Ekle</h2>
+  <h2>{{ t("epics.form.h2", lang) }}</h2>
   {% if projects %}
   <form method="post" action="/epics">
     <div class="form-grid">
       <div>
-        <label for="project_id">Proje *</label>
+        <label for="project_id">{{ t("epics.form.project", lang) }}</label>
         <select id="project_id" name="project_id" required>
           {% for p in projects %}
           <option value="{{ p.id }}">{{ p.code }} — {{ p.name }}</option>
@@ -34,39 +35,40 @@
         </select>
       </div>
       <div>
-        <label for="status">Durum</label>
+        <label for="status">{{ t("epics.form.status", lang) }}</label>
         <select id="status" name="status">
           {% for st in statuses %}
-          <option value="{{ st }}" {% if loop.first %}selected{% endif %}>{{ st }}</option>
+          <option value="{{ st }}" {% if loop.first %}selected{% endif %}>{{ t_value(st, lang) }}</option>
           {% endfor %}
         </select>
       </div>
     </div>
     <div style="margin-top: 0.9rem;">
-      <label for="title">Başlık *</label>
-      <input id="title" name="title" type="text" placeholder="Örn. Kullanıcı Yönetimi" required maxlength="160">
+      <label for="title">{{ t("epics.form.title", lang) }}</label>
+      <input id="title" name="title" type="text" placeholder="{{ t('epics.form.title_ph', lang) }}" required maxlength="160">
     </div>
     <div style="margin-top: 0.9rem;">
-      <label for="description">Açıklama</label>
-      <textarea id="description" name="description" placeholder="Epiğin kapsamı ve hedefi..."></textarea>
+      <label for="description">{{ t("epics.form.desc", lang) }}</label>
+      <textarea id="description" name="description" placeholder="{{ t('epics.form.desc_ph', lang) }}"></textarea>
     </div>
-    <button class="btn" type="submit">Epiği Kaydet</button>
+    <button class="btn" type="submit">{{ t("epics.form.submit", lang) }}</button>
   </form>
   {% else %}
-  <p class="muted">Epik ekleyebilmek için önce <a href="/projects">Projeler</a> sayfasından en az bir proje oluşturun.</p>
+  <p class="muted">{{ t("epics.need_project_prefix", lang) }} <a href="/projects">{{ t("common.projects_link", lang) }}</a> {{ t("epics.need_project_suffix", lang) }}</p>
   {% endif %}
 </div>
 
 <div class="card">
-  <h2>Epik Listesi</h2>
+  <h2>{{ t("epics.list.h2", lang) }}</h2>
   {% if epics %}
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
-        <th>Proje</th>
-        <th>Başlık</th>
-        <th>Durum</th>
-        <th>Oluşturulma</th>
+        <th>{{ t("epics.list.col_project", lang) }}</th>
+        <th>{{ t("epics.list.col_title", lang) }}</th>
+        <th>{{ t("epics.list.col_status", lang) }}</th>
+        <th>{{ t("epics.list.col_created", lang) }}</th>
       </tr>
     </thead>
     <tbody>
@@ -77,14 +79,15 @@
           <div><strong>{{ e.title }}</strong></div>
           {% if e.description %}<div class="muted">{{ e.description }}</div>{% endif %}
         </td>
-        <td><span class="badge badge-ok">{{ e.status }}</span></td>
-        <td class="muted">{{ e.created_at.strftime('%Y-%m-%d') if e.created_at else '—' }}</td>
+        <td><span class="badge badge-ok">{{ t_value(e.status, lang) }}</span></td>
+        <td class="muted">{{ e.created_at.strftime('%Y-%m-%d') if e.created_at else t('common.dash', lang) }}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-  <p class="muted">Henüz kayıtlı epik yok.</p>
+  <p class="muted">{{ t("epics.list.empty", lang) }}</p>
   {% endif %}
 </div>
 {% endblock %}

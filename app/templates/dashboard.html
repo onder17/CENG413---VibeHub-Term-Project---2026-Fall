@@ -1,71 +1,74 @@
 {% extends "base.html" %}
+{% set lang = get_lang(request) %}
 
-{% block title %}Ana Sayfa — CENG413 İzlenebilirlik Platformu{% endblock %}
+{% block title %}{{ t("dashboard.title", lang) }}{% endblock %}
 
 {% block content %}
-<h1>Gereksinim, Sprint ve Test Takip Sistemi</h1>
-<p class="subtitle">
-  PM, BA ve QA rolleri için proje kayıtlarından test sonuçlarına kadar uçtan uca izlenebilirlik.
-</p>
+<section class="hero-panel">
+  <h1>{{ t("dashboard.h1", lang) }}</h1>
+  <p class="subtitle">
+    {{ t("dashboard.subtitle", lang) }}
+  </p>
+</section>
 
 {% if not db_configured %}
 <div class="alert alert-warn">
-  Veritabanı bağlantısı (<code>DATABASE_URL</code>) henüz yapılandırılmadı. Sayfalar görüntülenebilir; kayıtları listelemek ve kaydetmek için PostgreSQL bağlantısı gereklidir.
+  {{ t("dashboard.db_unconfigured", lang) }}
 </div>
 {% elif counts is none %}
 <div class="alert alert-err">
-  Veritabanı şu anda erişilebilir değil. Ayrıntılar için <a href="/status">Sistem Durumu</a> sayfasını kontrol edin.
+  {{ t("dashboard.db_unreachable_prefix", lang) }} <a href="/status">{{ t("common.status_link", lang) }}</a> {{ t("dashboard.db_unreachable_suffix", lang) }}
 </div>
 {% endif %}
 
 <div class="grid">
   <div class="card">
-    <div class="muted">Kayıtlı Projeler</div>
-    <div class="stat-num">{{ counts.projects if counts is not none else "—" }}</div>
-    <a class="btn" href="/projects">Projelere Git</a>
+    <div class="muted">{{ t("dashboard.card.projects", lang) }}</div>
+    <div class="stat-num">{{ counts.projects if counts is not none else t("common.dash", lang) }}</div>
+    <a class="btn" href="/projects">{{ t("dashboard.card.projects_btn", lang) }}</a>
   </div>
   <div class="card">
-    <div class="muted">Kayıtlı Gereksinimler</div>
-    <div class="stat-num">{{ counts.requirements if counts is not none else "—" }}</div>
-    <a class="btn" href="/requirements">Gereksinimlere Git</a>
+    <div class="muted">{{ t("dashboard.card.requirements", lang) }}</div>
+    <div class="stat-num">{{ counts.requirements if counts is not none else t("common.dash", lang) }}</div>
+    <a class="btn" href="/requirements">{{ t("dashboard.card.requirements_btn", lang) }}</a>
   </div>
   <div class="card">
-    <div class="muted">Kayıtlı Epikler</div>
-    <div class="stat-num">{{ counts.epics if counts is not none else "—" }}</div>
-    <a class="btn" href="/epics">Epiklere Git</a>
+    <div class="muted">{{ t("dashboard.card.epics", lang) }}</div>
+    <div class="stat-num">{{ counts.epics if counts is not none else t("common.dash", lang) }}</div>
+    <a class="btn" href="/epics">{{ t("dashboard.card.epics_btn", lang) }}</a>
   </div>
   <div class="card">
-    <div class="muted">Kayıtlı Sprintler</div>
-    <div class="stat-num">{{ counts.sprints if counts is not none else "—" }}</div>
-    <a class="btn" href="/sprints">Sprintlere Git</a>
+    <div class="muted">{{ t("dashboard.card.sprints", lang) }}</div>
+    <div class="stat-num">{{ counts.sprints if counts is not none else t("common.dash", lang) }}</div>
+    <a class="btn" href="/sprints">{{ t("dashboard.card.sprints_btn", lang) }}</a>
   </div>
   <div class="card">
-    <div class="muted">Test Senaryoları</div>
-    <div class="stat-num">{{ counts.test_cases if counts is not none else "—" }}</div>
-    <a class="btn" href="/test-cases">Senaryolara Git</a>
+    <div class="muted">{{ t("dashboard.card.test_cases", lang) }}</div>
+    <div class="stat-num">{{ counts.test_cases if counts is not none else t("common.dash", lang) }}</div>
+    <a class="btn" href="/test-cases">{{ t("dashboard.card.test_cases_btn", lang) }}</a>
   </div>
   <div class="card">
-    <div class="muted">Test Sonuçları</div>
-    <div class="stat-num">{{ counts.test_results if counts is not none else "—" }}</div>
-    <a class="btn" href="/test-results">Sonuçlara Git</a>
+    <div class="muted">{{ t("dashboard.card.test_results", lang) }}</div>
+    <div class="stat-num">{{ counts.test_results if counts is not none else t("common.dash", lang) }}</div>
+    <a class="btn" href="/test-results">{{ t("dashboard.card.test_results_btn", lang) }}</a>
   </div>
 </div>
 
 <div class="card">
-  <h2>Çekirdek İzlenebilirlik Modeli</h2>
-  <p class="muted">Kayıtları tek tabloda incelemek için <a href="/traceability">İzlenebilirlik</a> sayfasını açın.</p>
-  <div class="trace-chain" aria-label="İzlenebilirlik zinciri">
-    <span class="trace-node">Proje (Project)</span>
+  <h2>{{ t("dashboard.trace.h2", lang) }}</h2>
+  <p class="muted">{{ t("dashboard.trace.hint_prefix", lang) }} <a href="/traceability">{{ t("dashboard.trace.link", lang) }}</a> {{ t("dashboard.trace.hint_suffix", lang) }}</p>
+  <div class="trace-chain" aria-label="{{ t('dashboard.trace.aria', lang) }}">
+    <span class="trace-node">{{ t("dashboard.trace.project", lang) }}</span>
     <span>→</span>
-    <span class="trace-node">Epic</span>
+    <span class="trace-node">{{ t("dashboard.trace.epic", lang) }}</span>
     <span>→</span>
-    <span class="trace-node">Sprint</span>
+    <span class="trace-node">{{ t("dashboard.trace.sprint", lang) }}</span>
     <span>→</span>
-    <span class="trace-node">Gereksinim (Requirement)</span>
+    <span class="trace-node">{{ t("dashboard.trace.requirement", lang) }}</span>
     <span>→</span>
-    <span class="trace-node">Test Senaryosu (Test Case)</span>
+    <span class="trace-node">{{ t("dashboard.trace.test_case", lang) }}</span>
     <span>→</span>
-    <span class="trace-node">Son Test Durumu</span>
+    <span class="trace-node">{{ t("dashboard.trace.latest_status", lang) }}</span>
   </div>
 </div>
 {% endblock %}

@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app.config import get_database_url
 from app.db import create_epic, list_epics, list_projects
+from app.i18n import get_lang, translate
 from app.templating import templates
 
 router = APIRouter(prefix="/epics", tags=["epics"])
@@ -28,7 +29,7 @@ def _render_epics(
             projects = list_projects()
             epics = list_epics()
         except Exception as exc:
-            db_error = f"Veritabanına bağlanılamadı ({type(exc).__name__})."
+            db_error = translate("common.db_connect_err", get_lang(request), exc=type(exc).__name__)
     return templates.TemplateResponse(
         request=request,
         name="epics.html",
@@ -60,14 +61,15 @@ async def create_epic_submit(
     status: str = Form("Açık"),
 ):
     """Create a new epic linked to a project in PostgreSQL."""
+    lang = get_lang(request)
     if not get_database_url():
         return _render_epics(
             request,
-            error="DATABASE_URL tanımlı olmadığı için epik kaydedilemiyor.",
+            error=translate("epics.err.no_db", lang),
             status_code=503,
         )
     if not title.strip():
-        return _render_epics(request, error="Epik başlığı zorunludur.", status_code=400)
+        return _render_epics(request, error=translate("epics.err.required", lang), status_code=400)
     safe_status = status if status in EPIC_STATUSES else "Açık"
     try:
         create_epic(
@@ -77,11 +79,11 @@ async def create_epic_submit(
             status=safe_status,
         )
     except psycopg.errors.ForeignKeyViolation:
-        return _render_epics(request, error="Seçilen proje bulunamadı.", status_code=400)
+        return _render_epics(request, error=translate("epics.err.project_missing", lang), status_code=400)
     except Exception as exc:
         return _render_epics(
             request,
-            error=f"Epik kaydedilirken veritabanı hatası oluştu ({type(exc).__name__}).",
+            error=translate("epics.err.db", lang, exc=type(exc).__name__),
             status_code=503,
         )
     return RedirectResponse(url="/epics", status_code=303)

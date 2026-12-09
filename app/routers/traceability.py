@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse
 
 from app.config import get_database_url
 from app.db import list_traceability_rows
+from app.i18n import get_lang, translate
 from app.templating import templates
 
 router = APIRouter(prefix="/traceability", tags=["traceability"])
@@ -22,7 +23,7 @@ async def traceability_page(request: Request) -> HTMLResponse:
         try:
             rows = list_traceability_rows()
         except Exception as exc:
-            db_error = f"Veritabanına bağlanılamadı ({type(exc).__name__})."
+            db_error = translate("common.db_connect_err", get_lang(request), exc=type(exc).__name__)
     return templates.TemplateResponse(
         request=request,
         name="traceability.html",

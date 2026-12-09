@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% set lang = get_lang(request) %}
 
-{% block title %}Test Senaryoları — CENG413 İzlenebilirlik Platformu{% endblock %}
+{% block title %}{{ t("test_cases.title", lang) }}{% endblock %}
 
 {% block content %}
-<h1>Test Senaryoları</h1>
-<p class="subtitle">Bir gereksinime bağlı test senaryolarını ve sıralı test adımlarını oluşturun ve listeleyin.</p>
+<h1>{{ t("test_cases.h1", lang) }}</h1>
+<p class="subtitle">{{ t("test_cases.subtitle", lang) }}</p>
 
 {% if not db_configured %}
 <div class="alert alert-warn">
-  <code>DATABASE_URL</code> tanımlı olmadığı için test senaryoları şu anda listelenemiyor veya kaydedilemiyor.
+  {{ t("test_cases.db_warn", lang) }}
 </div>
 {% endif %}
 
@@ -21,12 +22,12 @@
 {% endif %}
 
 <div class="card">
-  <h2>Yeni Test Senaryosu Ekle</h2>
+  <h2>{{ t("test_cases.form.h2", lang) }}</h2>
   {% if requirements %}
   <form method="post" action="/test-cases">
     <div class="form-grid">
       <div>
-        <label for="requirement_id">Gereksinim *</label>
+        <label for="requirement_id">{{ t("test_cases.form.requirement", lang) }}</label>
         <select id="requirement_id" name="requirement_id" required>
           {% for r in requirements %}
           <option value="{{ r.id }}">{{ r.project_code }} / {{ r.code }} — {{ r.title }}</option>
@@ -34,36 +35,36 @@
         </select>
       </div>
       <div>
-        <label for="priority">Öncelik</label>
+        <label for="priority">{{ t("test_cases.form.priority", lang) }}</label>
         <select id="priority" name="priority">
           {% for pr in priorities %}
-          <option value="{{ pr }}" {% if pr == "Orta" %}selected{% endif %}>{{ pr }}</option>
+          <option value="{{ pr }}" {% if pr == "Orta" %}selected{% endif %}>{{ t_value(pr, lang) }}</option>
           {% endfor %}
         </select>
       </div>
     </div>
     <div style="margin-top: 0.9rem;">
-      <label for="title">Başlık *</label>
-      <input id="title" name="title" type="text" placeholder="Örn. Geçerli bilgilerle giriş yapma" required maxlength="160">
+      <label for="title">{{ t("test_cases.form.title", lang) }}</label>
+      <input id="title" name="title" type="text" placeholder="{{ t('test_cases.form.title_ph', lang) }}" required maxlength="160">
     </div>
     <div style="margin-top: 0.9rem;">
-      <label for="description">Açıklama</label>
-      <textarea id="description" name="description" placeholder="Senaryonun amacı ve ön koşulları..."></textarea>
+      <label for="description">{{ t("test_cases.form.desc", lang) }}</label>
+      <textarea id="description" name="description" placeholder="{{ t('test_cases.form.desc_ph', lang) }}"></textarea>
     </div>
-    <button class="btn" type="submit">Test Senaryosunu Kaydet</button>
+    <button class="btn" type="submit">{{ t("test_cases.form.submit", lang) }}</button>
   </form>
   {% else %}
-  <p class="muted">Test senaryosu ekleyebilmek için önce <a href="/requirements">Gereksinimler</a> sayfasından en az bir gereksinim oluşturun.</p>
+  <p class="muted">{{ t("test_cases.need_req_prefix", lang) }} <a href="/requirements">{{ t("common.requirements_link", lang) }}</a> {{ t("test_cases.need_req_suffix", lang) }}</p>
   {% endif %}
 </div>
 
 <div class="card">
-  <h2>Test Adımı Ekle</h2>
+  <h2>{{ t("test_cases.step_form.h2", lang) }}</h2>
   {% if test_cases %}
   <form method="post" action="/test-cases/steps">
     <div class="form-grid">
       <div>
-        <label for="test_case_id">Test Senaryosu *</label>
+        <label for="test_case_id">{{ t("test_cases.step_form.case", lang) }}</label>
         <select id="test_case_id" name="test_case_id" required>
           {% for tc in test_cases %}
           <option value="{{ tc.id }}">{{ tc.project_code }} / {{ tc.requirement_code }} — {{ tc.title }}</option>
@@ -71,35 +72,36 @@
         </select>
       </div>
       <div>
-        <label for="step_order">Adım Sırası *</label>
-        <input id="step_order" name="step_order" type="number" min="1" max="{{ max_step_order }}" step="1" placeholder="Örn. 1" required>
+        <label for="step_order">{{ t("test_cases.step_form.order", lang) }}</label>
+        <input id="step_order" name="step_order" type="number" min="1" max="{{ max_step_order }}" step="1" placeholder="{{ t('test_cases.step_form.order_ph', lang) }}" required>
       </div>
     </div>
     <div style="margin-top: 0.9rem;">
-      <label for="action">İşlem / Aksiyon *</label>
-      <textarea id="action" name="action" placeholder="Örn. Giriş butonuna tıkla" required></textarea>
+      <label for="action">{{ t("test_cases.step_form.action", lang) }}</label>
+      <textarea id="action" name="action" placeholder="{{ t('test_cases.step_form.action_ph', lang) }}" required></textarea>
     </div>
     <div style="margin-top: 0.9rem;">
-      <label for="expected_result">Beklenen Sonuç</label>
-      <textarea id="expected_result" name="expected_result" placeholder="Örn. Ana sayfa açılır"></textarea>
+      <label for="expected_result">{{ t("test_cases.step_form.expected", lang) }}</label>
+      <textarea id="expected_result" name="expected_result" placeholder="{{ t('test_cases.step_form.expected_ph', lang) }}"></textarea>
     </div>
-    <button class="btn" type="submit">Test Adımını Kaydet</button>
+    <button class="btn" type="submit">{{ t("test_cases.step_form.submit", lang) }}</button>
   </form>
   {% else %}
-  <p class="muted">Test adımı ekleyebilmek için önce bir test senaryosu oluşturun.</p>
+  <p class="muted">{{ t("test_cases.step_form.need_case", lang) }}</p>
   {% endif %}
 </div>
 
 <div class="card">
-  <h2>Test Senaryosu Listesi</h2>
+  <h2>{{ t("test_cases.list.h2", lang) }}</h2>
   {% if test_cases %}
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
-        <th>Proje</th>
-        <th>Gereksinim</th>
-        <th>Senaryo ve Adımlar</th>
-        <th>Öncelik</th>
+        <th>{{ t("test_cases.list.col_project", lang) }}</th>
+        <th>{{ t("test_cases.list.col_req", lang) }}</th>
+        <th>{{ t("test_cases.list.col_case_steps", lang) }}</th>
+        <th>{{ t("test_cases.list.col_priority", lang) }}</th>
       </tr>
     </thead>
     <tbody>
@@ -119,21 +121,22 @@
             {% for step in steps %}
             <li value="{{ step.step_order }}">
               <div>{{ step.action }}</div>
-              {% if step.expected_result %}<div class="muted">Beklenen: {{ step.expected_result }}</div>{% endif %}
+              {% if step.expected_result %}<div class="muted">{{ t("test_cases.list.expected_prefix", lang) }} {{ step.expected_result }}</div>{% endif %}
             </li>
             {% endfor %}
           </ol>
           {% else %}
-          <div class="muted" style="margin-top: 0.5rem;">Henüz test adımı yok.</div>
+          <div class="muted" style="margin-top: 0.5rem;">{{ t("test_cases.list.no_steps", lang) }}</div>
           {% endif %}
         </td>
-        <td>{{ tc.priority }}</td>
+        <td>{{ t_value(tc.priority, lang) }}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-  <p class="muted">Henüz kayıtlı test senaryosu yok.</p>
+  <p class="muted">{{ t("test_cases.list.empty", lang) }}</p>
   {% endif %}
 </div>
 {% endblock %}

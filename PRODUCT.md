@@ -21,6 +21,8 @@ CENG413 dönem projesi için geliştirilen **Gereksinim, Sprint ve Test Takip Si
 - **Test sonucu:** Sonuç durumu `Geçti`, `Kaldı` veya `Bloke` olarak kaydedilir; yürüten kişi/rol, notlar ve yürütme zamanı test senaryosuyla birlikte tutulur.
 - **Ortam güvenliği:** `DATABASE_URL` ve `REDIS_URL` gibi gizli bağlantı dizeleri hiçbir sayfada, logda veya kaynak kodda gösterilmez; yalnızca yapılandırma durumu ve erişilebilirlik bilgisi sunulur.
 - **Başlangıç dayanıklılığı:** Yerel geliştirmede `DATABASE_URL` tanımlı olmasa bile uygulama ve `/healthz`, `/readyz` sağlık uçları çökmeden çalışır.
+- **Arayüz ve görsel erişilebilirlik:** Tüm sayfalar harici CDN kullanmadan sol dikey navigasyon menüsü, üst rol/dil çubuğu, koyu yarı saydam SaaS teması ve `#0842a5` tonlu `GradientASCII` WebGL2 arka planı ile sunulur; WebGL2 desteği yoksa statik CSS fallback'e geçilir ve `prefers-reduced-motion` tercihine uyulur.
+- **Dil desteği:** Arayüz Türkçe (`tr`, varsayılan) ve İngilizce (`en`) olarak çift dilli sunulur; sağ üst dil anahtarı (`POST /set-lang`) `lang` çerezini günceller ve form/veritabanı anahtarlarını değiştirmeden tüm metinleri çevirir.
 
 ## Out of scope (for now)
 

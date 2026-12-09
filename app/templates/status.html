@@ -1,18 +1,20 @@
 {% extends "base.html" %}
+{% set lang = get_lang(request) %}
 
-{% block title %}Sistem Durumu — CENG413 İzlenebilirlik Platformu{% endblock %}
+{% block title %}{{ t("status.title", lang) }}{% endblock %}
 
 {% block content %}
-<h1>Sistem Durumu</h1>
-<p class="subtitle">Ortam değişkeni yapılandırma durumu ve veritabanı erişilebilirliği (gizli bağlantı dizeleri asla gösterilmez).</p>
+<h1>{{ t("status.h1", lang) }}</h1>
+<p class="subtitle">{{ t("status.subtitle", lang) }}</p>
 
 <div class="card">
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
-        <th>Bileşen / Ortam Değişkeni</th>
-        <th>Yapılandırma</th>
-        <th>Durum</th>
+        <th>{{ t("status.col_component", lang) }}</th>
+        <th>{{ t("status.col_config", lang) }}</th>
+        <th>{{ t("status.col_state", lang) }}</th>
       </tr>
     </thead>
     <tbody>
@@ -20,18 +22,18 @@
         <td><code>DATABASE_URL</code> (PostgreSQL)</td>
         <td>
           {% if db_status.configured %}
-            <span class="badge badge-ok">Yapılandırıldı</span>
+            <span class="badge badge-ok">{{ t("status.configured", lang) }}</span>
           {% else %}
-            <span class="badge badge-warn">Yapılandırılmadı</span>
+            <span class="badge badge-warn">{{ t("status.unconfigured", lang) }}</span>
           {% endif %}
         </td>
         <td>
           {% if db_status.reachable %}
-            <span class="badge badge-ok">{{ db_status.detail }}</span>
+            <span class="badge badge-ok">{{ t_value(db_status.detail, lang) }}</span>
           {% elif db_status.configured %}
-            <span class="badge badge-err">{{ db_status.detail }}</span>
+            <span class="badge badge-err">{{ t_value(db_status.detail, lang) }}</span>
           {% else %}
-            <span class="badge badge-warn">{{ db_status.detail }}</span>
+            <span class="badge badge-warn">{{ t_value(db_status.detail, lang) }}</span>
           {% endif %}
         </td>
       </tr>
@@ -39,20 +41,21 @@
         <td><code>REDIS_URL</code> (Redis)</td>
         <td>
           {% if redis_configured %}
-            <span class="badge badge-ok">Yapılandırıldı</span>
+            <span class="badge badge-ok">{{ t("status.configured", lang) }}</span>
           {% else %}
-            <span class="badge badge-warn">Yapılandırılmadı</span>
+            <span class="badge badge-warn">{{ t("status.unconfigured", lang) }}</span>
           {% endif %}
         </td>
         <td>
           {% if redis_configured %}
-            <span class="badge badge-ok">Ortam değişkeni hazır</span>
+            <span class="badge badge-ok">{{ t("status.redis_ready", lang) }}</span>
           {% else %}
-            <span class="badge badge-warn">Henüz bağlanmadı</span>
+            <span class="badge badge-warn">{{ t("status.redis_unlinked", lang) }}</span>
           {% endif %}
         </td>
       </tr>
     </tbody>
   </table>
+  </div>
 </div>
 {% endblock %}

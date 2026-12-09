@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% set lang = get_lang(request) %}
 
-{% block title %}Gereksinimler — CENG413 İzlenebilirlik Platformu{% endblock %}
+{% block title %}{{ t("requirements.title", lang) }}{% endblock %}
 
 {% block content %}
-<h1>Gereksinimler</h1>
-<p class="subtitle">Bir projeye bağlı gereksinimleri oluşturun ve listeleyin.</p>
+<h1>{{ t("requirements.h1", lang) }}</h1>
+<p class="subtitle">{{ t("requirements.subtitle", lang) }}</p>
 
 {% if not db_configured %}
 <div class="alert alert-warn">
-  <code>DATABASE_URL</code> tanımlı olmadığı için gereksinimler şu anda listelenemiyor veya kaydedilemiyor.
+  {{ t("requirements.db_warn", lang) }}
 </div>
 {% endif %}
 
@@ -21,12 +22,12 @@
 {% endif %}
 
 <div class="card">
-  <h2>Yeni Gereksinim Ekle</h2>
+  <h2>{{ t("requirements.form.h2", lang) }}</h2>
   {% if projects %}
   <form method="post" action="/requirements">
     <div class="form-grid">
       <div>
-        <label for="project_id">Proje *</label>
+        <label for="project_id">{{ t("requirements.form.project", lang) }}</label>
         <select id="project_id" name="project_id" required>
           {% for p in projects %}
           <option value="{{ p.id }}">{{ p.code }} — {{ p.name }}</option>
@@ -34,73 +35,74 @@
         </select>
       </div>
       <div>
-        <label for="code">Gereksinim Kodu *</label>
-        <input id="code" name="code" type="text" placeholder="Örn. REQ-001" required maxlength="32">
+        <label for="code">{{ t("requirements.form.code", lang) }}</label>
+        <input id="code" name="code" type="text" placeholder="{{ t('requirements.form.code_ph', lang) }}" required maxlength="32">
       </div>
       <div>
-        <label for="priority">Öncelik</label>
+        <label for="priority">{{ t("requirements.form.priority", lang) }}</label>
         <select id="priority" name="priority">
           {% for pr in priorities %}
-          <option value="{{ pr }}" {% if pr == "Orta" %}selected{% endif %}>{{ pr }}</option>
+          <option value="{{ pr }}" {% if pr == "Orta" %}selected{% endif %}>{{ t_value(pr, lang) }}</option>
           {% endfor %}
         </select>
       </div>
       <div>
-        <label for="status">Durum</label>
+        <label for="status">{{ t("requirements.form.status", lang) }}</label>
         <select id="status" name="status">
           {% for st in statuses %}
-          <option value="{{ st }}" {% if st == "Taslak" %}selected{% endif %}>{{ st }}</option>
+          <option value="{{ st }}" {% if st == "Taslak" %}selected{% endif %}>{{ t_value(st, lang) }}</option>
           {% endfor %}
         </select>
       </div>
       <div>
-        <label for="epic_id">Epik (isteğe bağlı)</label>
+        <label for="epic_id">{{ t("requirements.form.epic", lang) }}</label>
         <select id="epic_id" name="epic_id">
-          <option value="">— Seçilmedi —</option>
+          <option value="">{{ t("common.not_selected", lang) }}</option>
           {% for e in epics %}
           <option value="{{ e.id }}">{{ e.project_code }} — {{ e.title }}</option>
           {% endfor %}
         </select>
       </div>
       <div>
-        <label for="sprint_id">Sprint (isteğe bağlı)</label>
+        <label for="sprint_id">{{ t("requirements.form.sprint", lang) }}</label>
         <select id="sprint_id" name="sprint_id">
-          <option value="">— Seçilmedi —</option>
+          <option value="">{{ t("common.not_selected", lang) }}</option>
           {% for s in sprints %}
           <option value="{{ s.id }}">{{ s.project_code }} — {{ s.name }}</option>
           {% endfor %}
         </select>
       </div>
     </div>
-    <p class="muted" style="margin: 0.5rem 0 0;">Seçilen Epik ve Sprint, seçilen projeye ait olmalıdır.</p>
+    <p class="muted" style="margin: 0.5rem 0 0;">{{ t("requirements.form.scope_hint", lang) }}</p>
     <div style="margin-top: 0.9rem;">
-      <label for="title">Başlık *</label>
-      <input id="title" name="title" type="text" placeholder="Örn. Kullanıcı giriş ekranı" required maxlength="160">
+      <label for="title">{{ t("requirements.form.title", lang) }}</label>
+      <input id="title" name="title" type="text" placeholder="{{ t('requirements.form.title_ph', lang) }}" required maxlength="160">
     </div>
     <div style="margin-top: 0.9rem;">
-      <label for="description">Açıklama</label>
-      <textarea id="description" name="description" placeholder="Kabul kriterleri ve detaylar..."></textarea>
+      <label for="description">{{ t("requirements.form.desc", lang) }}</label>
+      <textarea id="description" name="description" placeholder="{{ t('requirements.form.desc_ph', lang) }}"></textarea>
     </div>
-    <button class="btn" type="submit">Gereksinimi Kaydet</button>
+    <button class="btn" type="submit">{{ t("requirements.form.submit", lang) }}</button>
   </form>
   {% else %}
-  <p class="muted">Gereksinim ekleyebilmek için önce <a href="/projects">Projeler</a> sayfasından en az bir proje oluşturun.</p>
+  <p class="muted">{{ t("requirements.need_project_prefix", lang) }} <a href="/projects">{{ t("common.projects_link", lang) }}</a> {{ t("requirements.need_project_suffix", lang) }}</p>
   {% endif %}
 </div>
 
 <div class="card">
-  <h2>Gereksinim Listesi</h2>
+  <h2>{{ t("requirements.list.h2", lang) }}</h2>
   {% if requirements %}
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
-        <th>Proje</th>
-        <th>Kod</th>
-        <th>Başlık</th>
-        <th>Epik</th>
-        <th>Sprint</th>
-        <th>Öncelik</th>
-        <th>Durum</th>
+        <th>{{ t("requirements.list.col_project", lang) }}</th>
+        <th>{{ t("requirements.list.col_code", lang) }}</th>
+        <th>{{ t("requirements.list.col_title", lang) }}</th>
+        <th>{{ t("requirements.list.col_epic", lang) }}</th>
+        <th>{{ t("requirements.list.col_sprint", lang) }}</th>
+        <th>{{ t("requirements.list.col_priority", lang) }}</th>
+        <th>{{ t("requirements.list.col_status", lang) }}</th>
       </tr>
     </thead>
     <tbody>
@@ -112,16 +114,17 @@
           <div>{{ r.title }}</div>
           {% if r.description %}<div class="muted">{{ r.description }}</div>{% endif %}
         </td>
-        <td>{{ r.epic_title or '—' }}</td>
-        <td>{{ r.sprint_name or '—' }}</td>
-        <td>{{ r.priority }}</td>
-        <td><span class="badge badge-ok">{{ r.status }}</span></td>
+        <td>{{ r.epic_title or t('common.dash', lang) }}</td>
+        <td>{{ r.sprint_name or t('common.dash', lang) }}</td>
+        <td>{{ t_value(r.priority, lang) }}</td>
+        <td><span class="badge badge-ok">{{ t_value(r.status, lang) }}</span></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-  <p class="muted">Henüz kayıtlı gereksinim yok.</p>
+  <p class="muted">{{ t("requirements.list.empty", lang) }}</p>
   {% endif %}
 </div>
 {% endblock %}

@@ -2,12 +2,15 @@
 
 from contextlib import asynccontextmanager
 import logging
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.db import init_db
+from app.i18n import get_lang, normalize_lang, translate
 from app.redis_client import close_redis_client
 from app.routers import (
     dashboard,
@@ -40,8 +43,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
 # Register health probes before any middleware or domain routes.
 app.include_router(health.router)
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.include_router(dashboard.router)
 app.include_router(projects.router)
 app.include_router(requirements.router)
@@ -82,12 +88,34 @@ async def set_role(
 ):
     """Store a display role in a protected cookie and return to the current page."""
     if role not in ALLOWED_ROLES:
-        return HTMLResponse("Geçersiz rol seçimi.", status_code=400)
+        return HTMLResponse(translate("role.invalid", get_lang(request)), status_code=400)
     target = _safe_return_path(request, return_to or request.headers.get("referer"))
     response = RedirectResponse(url=target, status_code=303)
     response.set_cookie(
         key="active_role",
         value=role,
+        max_age=30 * 24 * 60 * 60,
+        path="/",
+        secure=request.url.scheme == "https",
+        httponly=True,
+        samesite="lax",
+    )
+    return response
+
+
+@app.post("/set-lang", response_model=None)
+async def set_lang(
+    request: Request,
+    lang: str = Form("tr"),
+    return_to: str | None = Form(None),
+):
+    """Store UI language ('tr' or 'en') in a cookie and redirect safely back."""
+    safe_lang = normalize_lang(lang)
+    target = _safe_return_path(request, return_to or request.headers.get("referer"))
+    response = RedirectResponse(url=target, status_code=303)
+    response.set_cookie(
+        key="lang",
+        value=safe_lang,
         max_age=30 * 24 * 60 * 60,
         path="/",
         secure=request.url.scheme == "https",

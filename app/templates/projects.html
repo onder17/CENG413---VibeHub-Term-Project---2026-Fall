@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% set lang = get_lang(request) %}
 
-{% block title %}Projeler — CENG413 İzlenebilirlik Platformu{% endblock %}
+{% block title %}{{ t("projects.title", lang) }}{% endblock %}
 
 {% block content %}
-<h1>Projeler</h1>
-<p class="subtitle">Yeni proje tanımlayın ve mevcut projeleri görüntüleyin.</p>
+<h1>{{ t("projects.h1", lang) }}</h1>
+<p class="subtitle">{{ t("projects.subtitle", lang) }}</p>
 
 {% if not db_configured %}
 <div class="alert alert-warn">
-  <code>DATABASE_URL</code> tanımlı olmadığı için projeler şu anda listelenemiyor veya kaydedilemiyor.
+  {{ t("projects.db_warn", lang) }}
 </div>
 {% endif %}
 
@@ -21,35 +22,36 @@
 {% endif %}
 
 <div class="card">
-  <h2>Yeni Proje Ekle</h2>
+  <h2>{{ t("projects.form.h2", lang) }}</h2>
   <form method="post" action="/projects">
     <div class="form-grid">
       <div>
-        <label for="code">Proje Kodu *</label>
-        <input id="code" name="code" type="text" placeholder="Örn. CENG-413" required maxlength="32">
+        <label for="code">{{ t("projects.form.code", lang) }}</label>
+        <input id="code" name="code" type="text" placeholder="{{ t('projects.form.code_ph', lang) }}" required maxlength="32">
       </div>
       <div>
-        <label for="name">Proje Adı *</label>
-        <input id="name" name="name" type="text" placeholder="Örn. Test Takip Portalı" required maxlength="120">
+        <label for="name">{{ t("projects.form.name", lang) }}</label>
+        <input id="name" name="name" type="text" placeholder="{{ t('projects.form.name_ph', lang) }}" required maxlength="120">
       </div>
     </div>
     <div style="margin-top: 0.9rem;">
-      <label for="description">Açıklama</label>
-      <textarea id="description" name="description" placeholder="Projenin kısa amacı..."></textarea>
+      <label for="description">{{ t("projects.form.desc", lang) }}</label>
+      <textarea id="description" name="description" placeholder="{{ t('projects.form.desc_ph', lang) }}"></textarea>
     </div>
-    <button class="btn" type="submit">Projeyi Kaydet</button>
+    <button class="btn" type="submit">{{ t("projects.form.submit", lang) }}</button>
   </form>
 </div>
 
 <div class="card">
-  <h2>Proje Listesi</h2>
+  <h2>{{ t("projects.list.h2", lang) }}</h2>
   {% if projects %}
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
-        <th>Kod</th>
-        <th>Proje Adı</th>
-        <th>Açıklama</th>
+        <th>{{ t("projects.list.col_code", lang) }}</th>
+        <th>{{ t("projects.list.col_name", lang) }}</th>
+        <th>{{ t("projects.list.col_desc", lang) }}</th>
       </tr>
     </thead>
     <tbody>
@@ -57,13 +59,14 @@
       <tr>
         <td><strong>{{ p.code }}</strong></td>
         <td>{{ p.name }}</td>
-        <td>{{ p.description or "—" }}</td>
+        <td>{{ p.description or t("common.dash", lang) }}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-  <p class="muted">Henüz kayıtlı proje yok.</p>
+  <p class="muted">{{ t("projects.list.empty", lang) }}</p>
   {% endif %}
 </div>
 {% endblock %}

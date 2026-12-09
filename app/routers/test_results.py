@@ -13,6 +13,7 @@ from app.db import (
     list_test_cases,
     list_test_results,
 )
+from app.i18n import get_lang, translate
 from app.templating import templates
 
 router = APIRouter(prefix="/test-results", tags=["test-results"])
@@ -33,7 +34,7 @@ def _render_results_page(
             test_cases = list_test_cases()
             results = list_test_results()
         except Exception as exc:
-            db_error = f"Veritabanına bağlanılamadı ({type(exc).__name__})."
+            db_error = translate("common.db_connect_err", get_lang(request), exc=type(exc).__name__)
     return templates.TemplateResponse(
         request=request,
         name="test_results.html",
@@ -65,25 +66,26 @@ async def submit_result(
     notes: str = Form(""),
 ):
     """Save a test result for an existing test case."""
+    lang = get_lang(request)
     if not get_database_url():
         return _render_results_page(
             request,
-            error="DATABASE_URL tanımlı olmadığı için test sonucu kaydedilemiyor.",
+            error=translate("test_results.err.no_db", lang),
             status_code=503,
         )
     if status not in TEST_RESULT_STATUSES:
         return _render_results_page(
-            request, error="Geçerli bir test sonucu durumu seçin.", status_code=400
+            request, error=translate("test_results.err.status_invalid", lang), status_code=400
         )
     if not executed_by.strip():
         return _render_results_page(
-            request, error="Yürüten kişi veya rol alanı zorunludur.", status_code=400
+            request, error=translate("test_results.err.executed_by_required", lang), status_code=400
         )
     try:
         safe_test_case_id = int(test_case_id)
     except ValueError:
         return _render_results_page(
-            request, error="Geçerli bir test senaryosu seçin.", status_code=400
+            request, error=translate("test_results.err.case_invalid", lang), status_code=400
         )
     try:
         create_test_result(
@@ -95,13 +97,13 @@ async def submit_result(
     except (ValueError, psycopg.errors.ForeignKeyViolation):
         return _render_results_page(
             request,
-            error="Seçilen test senaryosu bulunamadı veya sonuç durumu geçersiz.",
+            error=translate("test_results.err.case_missing", lang),
             status_code=400,
         )
     except Exception as exc:
         return _render_results_page(
             request,
-            error=f"Test sonucu kaydedilirken veritabanı hatası oluştu ({type(exc).__name__}).",
+            error=translate("test_results.err.db", lang, exc=type(exc).__name__),
             status_code=503,
         )
     return RedirectResponse(url="/test-results", status_code=303)

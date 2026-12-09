@@ -12,6 +12,7 @@ from app.db import (
     list_requirements,
     list_sprints,
 )
+from app.i18n import get_lang, translate
 from app.templating import templates
 
 router = APIRouter(prefix="/requirements", tags=["requirements"])
@@ -47,7 +48,7 @@ def _render_requirements(
             epics = list_epics()
             sprints = list_sprints()
         except Exception as exc:
-            db_error = f"Veritabanına bağlanılamadı ({type(exc).__name__})."
+            db_error = translate("common.db_connect_err", get_lang(request), exc=type(exc).__name__)
     return templates.TemplateResponse(
         request=request,
         name="requirements.html",
@@ -86,16 +87,17 @@ async def create_requirement_submit(
     sprint_id: str = Form(""),
 ):
     """Create a new requirement linked to a project in PostgreSQL."""
+    lang = get_lang(request)
     if not get_database_url():
         return _render_requirements(
             request,
-            error="DATABASE_URL tanımlı olmadığı için gereksinim kaydedilemiyor.",
+            error=translate("requirements.err.no_db", lang),
             status_code=503,
         )
     if not code.strip() or not title.strip():
         return _render_requirements(
             request,
-            error="Gereksinim kodu ve başlığı zorunludur.",
+            error=translate("requirements.err.required", lang),
             status_code=400,
         )
     safe_priority = priority if priority in PRIORITIES else "Orta"
@@ -106,7 +108,7 @@ async def create_requirement_submit(
     except ValueError:
         return _render_requirements(
             request,
-            error="Geçersiz Epik veya Sprint seçimi.",
+            error=translate("requirements.err.invalid_rel", lang),
             status_code=400,
         )
     try:
@@ -123,25 +125,25 @@ async def create_requirement_submit(
     except ValueError:
         return _render_requirements(
             request,
-            error="Seçilen Epik veya Sprint, seçilen projeye ait değil.",
+            error=translate("requirements.err.wrong_project", lang),
             status_code=400,
         )
     except psycopg.errors.UniqueViolation:
         return _render_requirements(
             request,
-            error="Bu projede aynı kodla bir gereksinim zaten mevcut.",
+            error=translate("requirements.err.duplicate", lang),
             status_code=409,
         )
     except psycopg.errors.ForeignKeyViolation:
         return _render_requirements(
             request,
-            error="Seçilen proje bulunamadı.",
+            error=translate("requirements.err.project_missing", lang),
             status_code=400,
         )
     except Exception as exc:
         return _render_requirements(
             request,
-            error=f"Gereksinim kaydedilirken veritabanı hatası oluştu ({type(exc).__name__}).",
+            error=translate("requirements.err.db", lang, exc=type(exc).__name__),
             status_code=503,
         )
     return RedirectResponse(url="/requirements", status_code=303)

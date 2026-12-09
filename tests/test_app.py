@@ -66,3 +66,36 @@ def test_projects_and_requirements_graceful_without_db(monkeypatch):
 
         post_p = client.post("/projects", data={"code": "CENG-1", "name": "Test"})
         assert post_p.status_code == 503
+
+
+def test_static_assets_and_gradient_ascii_shell_served(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    pages = (
+        "/",
+        "/projects",
+        "/epics",
+        "/sprints",
+        "/requirements",
+        "/test-cases",
+        "/test-results",
+        "/traceability",
+        "/status",
+    )
+    with TestClient(app) as client:
+        for asset_path, expected_snippet in (
+            ("/static/css/gradient-ascii.css", ".gradient-ascii-container"),
+            ("/static/css/main.css", "backdrop-filter"),
+            ("/static/js/gradient-ascii.js", "GradientASCIIBackground"),
+        ):
+            asset_resp = client.get(asset_path)
+            assert asset_resp.status_code == 200
+            assert expected_snippet in asset_resp.text
+
+        for page in pages:
+            resp = client.get(page)
+            assert resp.status_code == 200
+            assert 'id="gradient-ascii-bg"' in resp.text
+            assert 'aria-hidden="true"' in resp.text
+            assert 'href="/static/css/gradient-ascii.css"' in resp.text
+            assert 'href="/static/css/main.css"' in resp.text
+            assert 'src="/static/js/gradient-ascii.js"' in resp.text

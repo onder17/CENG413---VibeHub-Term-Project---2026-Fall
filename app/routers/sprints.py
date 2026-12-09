@@ -8,6 +8,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app.config import get_database_url
 from app.db import create_sprint, list_projects, list_sprints
+from app.i18n import get_lang, translate
 from app.templating import templates
 
 router = APIRouter(prefix="/sprints", tags=["sprints"])
@@ -38,7 +39,7 @@ def _render_sprints(
             projects = list_projects()
             sprints = list_sprints()
         except Exception as exc:
-            db_error = f"Veritabanına bağlanılamadı ({type(exc).__name__})."
+            db_error = translate("common.db_connect_err", get_lang(request), exc=type(exc).__name__)
     return templates.TemplateResponse(
         request=request,
         name="sprints.html",
@@ -72,25 +73,26 @@ async def create_sprint_submit(
     status: str = Form("Planlandı"),
 ):
     """Create a new sprint linked to a project in PostgreSQL."""
+    lang = get_lang(request)
     if not get_database_url():
         return _render_sprints(
             request,
-            error="DATABASE_URL tanımlı olmadığı için sprint kaydedilemiyor.",
+            error=translate("sprints.err.no_db", lang),
             status_code=503,
         )
     if not name.strip():
-        return _render_sprints(request, error="Sprint adı zorunludur.", status_code=400)
+        return _render_sprints(request, error=translate("sprints.err.required", lang), status_code=400)
     try:
         start = _parse_date(start_date)
         end = _parse_date(end_date)
     except ValueError:
         return _render_sprints(
-            request, error="Tarihler YYYY-AA-GG biçiminde olmalıdır.", status_code=400
+            request, error=translate("sprints.err.date_format", lang), status_code=400
         )
     if start and end and end < start:
         return _render_sprints(
             request,
-            error="Bitiş tarihi başlangıç tarihinden önce olamaz.",
+            error=translate("sprints.err.date_order", lang),
             status_code=400,
         )
     safe_status = status if status in SPRINT_STATUSES else "Planlandı"
@@ -104,11 +106,11 @@ async def create_sprint_submit(
             status=safe_status,
         )
     except psycopg.errors.ForeignKeyViolation:
-        return _render_sprints(request, error="Seçilen proje bulunamadı.", status_code=400)
+        return _render_sprints(request, error=translate("sprints.err.project_missing", lang), status_code=400)
     except Exception as exc:
         return _render_sprints(
             request,
-            error=f"Sprint kaydedilirken veritabanı hatası oluştu ({type(exc).__name__}).",
+            error=translate("sprints.err.db", lang, exc=type(exc).__name__),
             status_code=503,
         )
     return RedirectResponse(url="/sprints", status_code=303)

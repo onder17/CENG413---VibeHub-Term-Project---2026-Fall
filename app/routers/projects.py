@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from app.config import get_database_url
 from app.db import create_project, list_projects
+from app.i18n import get_lang, translate
 from app.templating import templates
 
 router = APIRouter(prefix="/projects", tags=["projects"])
@@ -24,7 +25,7 @@ def _render_projects(
         try:
             projects = list_projects()
         except Exception as exc:
-            db_error = f"Veritabanına bağlanılamadı ({type(exc).__name__})."
+            db_error = translate("common.db_connect_err", get_lang(request), exc=type(exc).__name__)
     return templates.TemplateResponse(
         request=request,
         name="projects.html",
@@ -53,16 +54,17 @@ async def create_project_submit(
     description: str = Form(""),
 ):
     """Create a new project in PostgreSQL."""
+    lang = get_lang(request)
     if not get_database_url():
         return _render_projects(
             request,
-            error="DATABASE_URL tanımlı olmadığı için proje kaydedilemiyor.",
+            error=translate("projects.err.no_db", lang),
             status_code=503,
         )
     if not code.strip() or not name.strip():
         return _render_projects(
             request,
-            error="Proje kodu ve proje adı zorunludur.",
+            error=translate("projects.err.required", lang),
             status_code=400,
         )
     try:
@@ -70,13 +72,13 @@ async def create_project_submit(
     except psycopg.errors.UniqueViolation:
         return _render_projects(
             request,
-            error="Bu proje kodu zaten kayıtlı.",
+            error=translate("projects.err.duplicate", lang),
             status_code=409,
         )
     except Exception as exc:
         return _render_projects(
             request,
-            error=f"Proje kaydedilirken veritabanı hatası oluştu ({type(exc).__name__}).",
+            error=translate("projects.err.db", lang, exc=type(exc).__name__),
             status_code=503,
         )
     return RedirectResponse(url="/projects", status_code=303)

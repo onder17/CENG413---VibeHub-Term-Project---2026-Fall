@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% set lang = get_lang(request) %}
 
-{% block title %}Sprintler — CENG413 İzlenebilirlik Platformu{% endblock %}
+{% block title %}{{ t("sprints.title", lang) }}{% endblock %}
 
 {% block content %}
-<h1>Sprintler</h1>
-<p class="subtitle">Bir projeye bağlı sprintleri hedef ve tarih aralığıyla oluşturun ve listeleyin.</p>
+<h1>{{ t("sprints.h1", lang) }}</h1>
+<p class="subtitle">{{ t("sprints.subtitle", lang) }}</p>
 
 {% if not db_configured %}
 <div class="alert alert-warn">
-  <code>DATABASE_URL</code> tanımlı olmadığı için sprintler şu anda listelenemiyor veya kaydedilemiyor.
+  {{ t("sprints.db_warn", lang) }}
 </div>
 {% endif %}
 
@@ -21,12 +22,12 @@
 {% endif %}
 
 <div class="card">
-  <h2>Yeni Sprint Ekle</h2>
+  <h2>{{ t("sprints.form.h2", lang) }}</h2>
   {% if projects %}
   <form method="post" action="/sprints">
     <div class="form-grid">
       <div>
-        <label for="project_id">Proje *</label>
+        <label for="project_id">{{ t("sprints.form.project", lang) }}</label>
         <select id="project_id" name="project_id" required>
           {% for p in projects %}
           <option value="{{ p.id }}">{{ p.code }} — {{ p.name }}</option>
@@ -34,47 +35,48 @@
         </select>
       </div>
       <div>
-        <label for="name">Sprint Adı *</label>
-        <input id="name" name="name" type="text" placeholder="Örn. Sprint 1" required maxlength="120">
+        <label for="name">{{ t("sprints.form.name", lang) }}</label>
+        <input id="name" name="name" type="text" placeholder="{{ t('sprints.form.name_ph', lang) }}" required maxlength="120">
       </div>
       <div>
-        <label for="start_date">Başlangıç Tarihi</label>
+        <label for="start_date">{{ t("sprints.form.start", lang) }}</label>
         <input id="start_date" name="start_date" type="date">
       </div>
       <div>
-        <label for="end_date">Bitiş Tarihi</label>
+        <label for="end_date">{{ t("sprints.form.end", lang) }}</label>
         <input id="end_date" name="end_date" type="date">
       </div>
       <div>
-        <label for="status">Durum</label>
+        <label for="status">{{ t("sprints.form.status", lang) }}</label>
         <select id="status" name="status">
           {% for st in statuses %}
-          <option value="{{ st }}" {% if loop.first %}selected{% endif %}>{{ st }}</option>
+          <option value="{{ st }}" {% if loop.first %}selected{% endif %}>{{ t_value(st, lang) }}</option>
           {% endfor %}
         </select>
       </div>
     </div>
     <div style="margin-top: 0.9rem;">
-      <label for="goal">Sprint Hedefi</label>
-      <textarea id="goal" name="goal" placeholder="Bu sprintte ulaşılmak istenen hedef..."></textarea>
+      <label for="goal">{{ t("sprints.form.goal", lang) }}</label>
+      <textarea id="goal" name="goal" placeholder="{{ t('sprints.form.goal_ph', lang) }}"></textarea>
     </div>
-    <button class="btn" type="submit">Sprinti Kaydet</button>
+    <button class="btn" type="submit">{{ t("sprints.form.submit", lang) }}</button>
   </form>
   {% else %}
-  <p class="muted">Sprint ekleyebilmek için önce <a href="/projects">Projeler</a> sayfasından en az bir proje oluşturun.</p>
+  <p class="muted">{{ t("sprints.need_project_prefix", lang) }} <a href="/projects">{{ t("common.projects_link", lang) }}</a> {{ t("sprints.need_project_suffix", lang) }}</p>
   {% endif %}
 </div>
 
 <div class="card">
-  <h2>Sprint Listesi</h2>
+  <h2>{{ t("sprints.list.h2", lang) }}</h2>
   {% if sprints %}
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
-        <th>Proje</th>
-        <th>Ad</th>
-        <th>Tarih Aralığı</th>
-        <th>Durum</th>
+        <th>{{ t("sprints.list.col_project", lang) }}</th>
+        <th>{{ t("sprints.list.col_name", lang) }}</th>
+        <th>{{ t("sprints.list.col_dates", lang) }}</th>
+        <th>{{ t("sprints.list.col_status", lang) }}</th>
       </tr>
     </thead>
     <tbody>
@@ -85,14 +87,15 @@
           <div><strong>{{ s.name }}</strong></div>
           {% if s.goal %}<div class="muted">{{ s.goal }}</div>{% endif %}
         </td>
-        <td>{{ s.start_date or '—' }} → {{ s.end_date or '—' }}</td>
-        <td><span class="badge badge-ok">{{ s.status }}</span></td>
+        <td>{{ s.start_date or t('common.dash', lang) }} → {{ s.end_date or t('common.dash', lang) }}</td>
+        <td><span class="badge badge-ok">{{ t_value(s.status, lang) }}</span></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-  <p class="muted">Henüz kayıtlı sprint yok.</p>
+  <p class="muted">{{ t("sprints.list.empty", lang) }}</p>
   {% endif %}
 </div>
 {% endblock %}

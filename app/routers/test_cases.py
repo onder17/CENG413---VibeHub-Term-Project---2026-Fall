@@ -18,6 +18,7 @@ from app.db import (
     list_test_cases,
     list_test_steps,
 )
+from app.i18n import get_lang, translate
 from app.templating import templates
 
 router = APIRouter(prefix="/test-cases", tags=["test-cases"])
@@ -44,7 +45,7 @@ def _render_test_cases(
             for step in list_test_steps():
                 steps_by_case.setdefault(step["test_case_id"], []).append(step)
         except Exception as exc:
-            db_error = f"Veritabanına bağlanılamadı ({type(exc).__name__})."
+            db_error = translate("common.db_connect_err", get_lang(request), exc=type(exc).__name__)
     return templates.TemplateResponse(
         request=request,
         name="test_cases.html",
@@ -80,21 +81,22 @@ async def create_test_case_submit(
     priority: str = Form("Orta"),
 ):
     """Create a new test case linked to a requirement in PostgreSQL."""
+    lang = get_lang(request)
     if not get_database_url():
         return _render_test_cases(
             request,
-            error="DATABASE_URL tanımlı olmadığı için test senaryosu kaydedilemiyor.",
+            error=translate("test_cases.err.case_no_db", lang),
             status_code=503,
         )
     if not title.strip():
         return _render_test_cases(
-            request, error="Test senaryosu başlığı zorunludur.", status_code=400
+            request, error=translate("test_cases.err.case_required", lang), status_code=400
         )
     try:
         safe_requirement_id = int(requirement_id)
     except ValueError:
         return _render_test_cases(
-            request, error="Geçersiz gereksinim seçimi.", status_code=400
+            request, error=translate("test_cases.err.req_invalid", lang), status_code=400
         )
     safe_priority = priority if priority in PRIORITIES else "Orta"
     try:
@@ -106,12 +108,12 @@ async def create_test_case_submit(
         )
     except (ValueError, psycopg.errors.ForeignKeyViolation):
         return _render_test_cases(
-            request, error="Seçilen gereksinim bulunamadı.", status_code=400
+            request, error=translate("test_cases.err.req_missing", lang), status_code=400
         )
     except Exception as exc:
         return _render_test_cases(
             request,
-            error=f"Test senaryosu kaydedilirken veritabanı hatası oluştu ({type(exc).__name__}).",
+            error=translate("test_cases.err.case_db", lang, exc=type(exc).__name__),
             status_code=503,
         )
     return RedirectResponse(url="/test-cases", status_code=303)
@@ -126,21 +128,22 @@ async def create_test_step_submit(
     expected_result: str = Form(""),
 ):
     """Add an ordered step to an existing test case in PostgreSQL."""
+    lang = get_lang(request)
     if not get_database_url():
         return _render_test_cases(
             request,
-            error="DATABASE_URL tanımlı olmadığı için test adımı kaydedilemiyor.",
+            error=translate("test_cases.err.step_no_db", lang),
             status_code=503,
         )
     if not action.strip():
         return _render_test_cases(
-            request, error="Test adımı için işlem alanı zorunludur.", status_code=400
+            request, error=translate("test_cases.err.step_required", lang), status_code=400
         )
     try:
         safe_test_case_id = int(test_case_id)
     except ValueError:
         return _render_test_cases(
-            request, error="Geçersiz test senaryosu seçimi.", status_code=400
+            request, error=translate("test_cases.err.case_invalid", lang), status_code=400
         )
     try:
         safe_step_order = int(step_order)
@@ -149,7 +152,7 @@ async def create_test_step_submit(
     if not 1 <= safe_step_order <= MAX_STEP_ORDER:
         return _render_test_cases(
             request,
-            error=f"Adım sırası 1 ile {MAX_STEP_ORDER} arasında bir tam sayı olmalıdır.",
+            error=translate("test_cases.err.step_order_range", lang, max_order=MAX_STEP_ORDER),
             status_code=400,
         )
     try:
@@ -161,18 +164,18 @@ async def create_test_step_submit(
         )
     except (ValueError, psycopg.errors.ForeignKeyViolation):
         return _render_test_cases(
-            request, error="Seçilen test senaryosu bulunamadı.", status_code=400
+            request, error=translate("test_cases.err.case_missing", lang), status_code=400
         )
     except psycopg.errors.UniqueViolation:
         return _render_test_cases(
             request,
-            error="Bu test senaryosunda aynı sıra numarasıyla bir adım zaten mevcut.",
+            error=translate("test_cases.err.step_duplicate", lang),
             status_code=409,
         )
     except Exception as exc:
         return _render_test_cases(
             request,
-            error=f"Test adımı kaydedilirken veritabanı hatası oluştu ({type(exc).__name__}).",
+            error=translate("test_cases.err.step_db", lang, exc=type(exc).__name__),
             status_code=503,
         )
     return RedirectResponse(url="/test-cases", status_code=303)

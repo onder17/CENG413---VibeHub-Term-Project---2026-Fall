@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% set lang = get_lang(request) %}
 
-{% block title %}Test Sonuçları — CENG413 İzlenebilirlik Platformu{% endblock %}
+{% block title %}{{ t("test_results.title", lang) }}{% endblock %}
 
 {% block content %}
-<h1>Test Sonuçları</h1>
-<p class="subtitle">Mevcut test senaryolarının çalıştırma sonuçlarını kaydedin ve gereksinimlerle birlikte geçmişi izleyin.</p>
+<h1>{{ t("test_results.h1", lang) }}</h1>
+<p class="subtitle">{{ t("test_results.subtitle", lang) }}</p>
 
 {% if not db_configured %}
 <div class="alert alert-warn">
-  <code>DATABASE_URL</code> tanımlı olmadığı için sonuçlar listelenemiyor veya kaydedilemiyor.
+  {{ t("test_results.db_warn", lang) }}
 </div>
 {% endif %}
 
@@ -16,12 +17,12 @@
 {% if error %}<div class="alert alert-err">{{ error }}</div>{% endif %}
 
 <div class="card">
-  <h2>Test Çalıştırma Sonucu Kaydet</h2>
+  <h2>{{ t("test_results.form.h2", lang) }}</h2>
   {% if test_cases %}
   <form method="post" action="/test-results">
     <div class="form-grid">
       <div>
-        <label for="test_case_id">Test Senaryosu *</label>
+        <label for="test_case_id">{{ t("test_results.form.case", lang) }}</label>
         <select id="test_case_id" name="test_case_id" required>
           {% for tc in test_cases %}
           <option value="{{ tc.id }}">{{ tc.project_code }} / {{ tc.requirement_code }} — {{ tc.title }}</option>
@@ -29,61 +30,63 @@
         </select>
       </div>
       <div>
-        <label for="status">Durum *</label>
+        <label for="status">{{ t("test_results.form.status", lang) }}</label>
         <select id="status" name="status" required>
-          {% for item in statuses %}<option value="{{ item }}">{{ item }}</option>{% endfor %}
+          {% for item in statuses %}<option value="{{ item }}">{{ t_value(item, lang) }}</option>{% endfor %}
         </select>
       </div>
       <div>
-        <label for="executed_by">Yürüten kişi / rol *</label>
+        <label for="executed_by">{{ t("test_results.form.executed_by", lang) }}</label>
         {% set role_value = request.cookies.get("active_role", "") %}
         {% if role_value not in ["PM", "BA", "QA"] %}{% set role_value = "" %}{% endif %}
-        <input id="executed_by" name="executed_by" type="text" value="{{ role_value }}" placeholder="Ad veya rol (ör. QA)" maxlength="160" required>
+        <input id="executed_by" name="executed_by" type="text" value="{{ role_value }}" placeholder="{{ t('test_results.form.executed_by_ph', lang) }}" maxlength="160" required>
       </div>
     </div>
     <div style="margin-top: 0.9rem;">
-      <label for="notes">Notlar</label>
-      <textarea id="notes" name="notes" placeholder="Gözlem, hata veya ek bilgi..."></textarea>
+      <label for="notes">{{ t("test_results.form.notes", lang) }}</label>
+      <textarea id="notes" name="notes" placeholder="{{ t('test_results.form.notes_ph', lang) }}"></textarea>
     </div>
-    <button class="btn" type="submit">Test Sonucunu Kaydet</button>
+    <button class="btn" type="submit">{{ t("test_results.form.submit", lang) }}</button>
   </form>
   {% else %}
-  <p class="muted">{% if db_configured %}Sonuç kaydetmek için önce <a href="/test-cases">Test Senaryoları</a> sayfasından bir senaryo oluşturun.{% else %}Veritabanı bağlantısı geldiğinde mevcut test senaryoları burada listelenecektir.{% endif %}</p>
+  <p class="muted">{% if db_configured %}{{ t("test_results.need_case_prefix", lang) }} <a href="/test-cases">{{ t("common.test_cases_link", lang) }}</a> {{ t("test_results.need_case_suffix", lang) }}{% else %}{{ t("test_results.no_db_cases", lang) }}{% endif %}</p>
   {% endif %}
 </div>
 
 <div class="card">
-  <h2>Sonuç Geçmişi</h2>
+  <h2>{{ t("test_results.list.h2", lang) }}</h2>
   {% if results %}
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
-        <th>Tarih</th>
-        <th>Proje / Gereksinim</th>
-        <th>Test Senaryosu</th>
-        <th>Durum</th>
-        <th>Yürüten</th>
-        <th>Notlar</th>
+        <th>{{ t("test_results.list.col_date", lang) }}</th>
+        <th>{{ t("test_results.list.col_proj_req", lang) }}</th>
+        <th>{{ t("test_results.list.col_case", lang) }}</th>
+        <th>{{ t("test_results.list.col_status", lang) }}</th>
+        <th>{{ t("test_results.list.col_executed_by", lang) }}</th>
+        <th>{{ t("test_results.list.col_notes", lang) }}</th>
       </tr>
     </thead>
     <tbody>
       {% for result in results %}
       <tr>
-        <td>{{ result.executed_at.strftime("%d.%m.%Y %H:%M") if result.executed_at else "—" }}</td>
+        <td>{{ result.executed_at.strftime("%d.%m.%Y %H:%M") if result.executed_at else t("common.dash", lang) }}</td>
         <td>
           <div><strong>{{ result.project_code }}</strong></div>
           <div class="muted">{{ result.requirement_code }} — {{ result.requirement_title }}</div>
         </td>
         <td>{{ result.test_case_title }}</td>
-        <td><span class="badge {% if result.status == 'Geçti' %}badge-ok{% elif result.status == 'Kaldı' %}badge-err{% else %}badge-warn{% endif %}">{{ result.status }}</span></td>
-        <td>{{ result.executed_by or "—" }}</td>
-        <td>{{ result.notes or "—" }}</td>
+        <td><span class="badge {% if result.status == 'Geçti' %}badge-ok{% elif result.status == 'Kaldı' %}badge-err{% else %}badge-warn{% endif %}">{{ t_value(result.status, lang) }}</span></td>
+        <td>{{ result.executed_by or t("common.dash", lang) }}</td>
+        <td>{{ result.notes or t("common.dash", lang) }}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-  <p class="muted">{% if db_configured and not db_error %}Henüz test sonucu kaydedilmedi.{% else %}Gösterilecek sonuç geçmişi yok.{% endif %}</p>
+  <p class="muted">{% if db_configured and not db_error %}{{ t("test_results.list.empty_with_db", lang) }}{% else %}{{ t("test_results.list.empty_no_db", lang) }}{% endif %}</p>
   {% endif %}
 </div>
 {% endblock %}

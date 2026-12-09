@@ -5,7 +5,7 @@
 
 ## Decision tree
 
-1. **UI pages / templates / CSS** → `app/templates/`
+1. **UI pages / templates / CSS / static JS** → `app/templates/`, `app/static/css/`, `app/static/js/`
 2. **HTTP routes, probes, lifespan, router order** → `app/main.py` and `app/routers/`
 3. **Database schema and queries** → `app/db.py`
 4. **Environment configuration helpers** → `app/config.py`
@@ -19,11 +19,12 @@
 
 | Area | Path | Notes |
 |------|------|--------|
-| App entry & lifespan | `app/main.py` | Registers `health.router` first; `init_db()` on startup, closes clients on shutdown |
+| App entry & lifespan | `app/main.py` | Registers `health.router` first, mounts `/static`, `POST /set-role`, `POST /set-lang`, `init_db()` on startup, closes clients on shutdown |
 | Config helpers | `app/config.py` | Reads `PORT`, `DATABASE_URL`, `REDIS_URL` |
 | PostgreSQL access | `app/db.py` | `psycopg` queries, idempotent `SCHEMA_SQL` (projects, requirements, epics, sprints, test_cases, test_steps, test_results), `init_db()`, `check_db_status()` |
 | Redis client | `app/redis_client.py` | Lazy singleton + `close_redis_client()` |
-| Templating | `app/templating.py` | Shared `Jinja2Templates` instance |
+| Templating | `app/templating.py` | Shared `Jinja2Templates` instance exposing `get_lang`, `t`, `t_value` globals |
+| Translations (TR/EN) | `app/i18n.py` | Centralized `TRANSLATIONS` (`tr`/`en`), `VALUE_TRANSLATIONS`, and `normalize_lang()` |
 | Health & status routes | `app/routers/health.py` | `/healthz`, `/readyz`, `/status` |
 | Dashboard route | `app/routers/dashboard.py` | `/` landing page |
 | Projects routes | `app/routers/projects.py` | `GET`/`POST /projects` |
@@ -33,10 +34,11 @@
 | Test cases & steps routes | `app/routers/test_cases.py` | `GET`/`POST /test-cases`, `POST /test-cases/steps`; pytest collects this file too, so no function name may start with `test` |
 | Test result history & creation | `app/routers/test_results.py` | `GET`/`POST /test-results`; functions in this module must not start with `test` because pytest may collect the module |
 | Traceability view | `app/routers/traceability.py` | `GET /traceability`; latest result per test case |
-| Role selector | `app/main.py`, `app/templates/base.html` | `POST /set-role`; display preference only, not authorization |
-| HTML templates | `app/templates/*.html` | Server-rendered Turkish UI with inline CSS (no external CDNs) |
+| Role & language bars | `app/main.py`, `app/templates/base.html` | Left vertical sidebar (`aside.app-sidebar`) + top bar (`header.app-topbar`) with `POST /set-role` and `POST /set-lang` |
+| HTML templates | `app/templates/*.html` | Server-rendered Turkish dark SaaS UI extending `base.html` (no external CDNs) |
+| Static frontend assets | `app/static/css/`, `app/static/js/` | `main.css` dark theme, `gradient-ascii.css` fallback/layering, `gradient-ascii.js` WebGL2 engine |
 | Config / secrets | environment only | Key names in `docs/ARCHITECTURE.md`; values live in VibeHub service settings, never in git |
-| Tests | `tests/test_app.py`, `tests/test_epics_sprints.py`, `tests/test_test_cases.py`, `tests/test_test_results.py` | `pytest` + `TestClient` checks |
+| Tests | `tests/test_app.py`, `tests/test_epics_sprints.py`, `tests/test_test_cases.py`, `tests/test_test_results.py`, `tests/test_i18n_layout.py` | `pytest` + `TestClient` checks |
 | Platform samples | `.vibehub/samples/` | Reference only — not the deployable app |
 | Agent maps | `AGENTS.md`, `PRODUCT.md`, `docs/` | Thin indexes — same change-set as code |
 
