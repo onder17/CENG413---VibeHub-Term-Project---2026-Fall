@@ -12,13 +12,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=8080
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends --only-upgrade passwd login \
- && rm -rf /var/lib/apt/lists/* /var/cache/* /tmp/* \
- && python -m pip uninstall -y pip setuptools wheel 2>/dev/null || true \
- && groupadd -r appgroup && useradd -r -g appgroup -u 1000 appuser
+ && apt-get upgrade -y --no-install-recommends \
+ && apt-get install -y --no-install-recommends passwd login \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/* \
+ && (python -m pip uninstall -y pip setuptools wheel 2>/dev/null || true) \
+ && groupadd -r appgroup \
+ && useradd -r -g appgroup -u 1000 appuser
 
 COPY --from=builder /install /usr/local
-COPY --chown=appuser:appgroup . .
+COPY --chown=appuser:appgroup app ./app
 USER appuser
 EXPOSE 8080
 

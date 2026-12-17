@@ -4,6 +4,13 @@
 > a storage model, a library over the platform default, or anything a later session
 > could undo by accident. Supersede old entries instead of stacking essays.
 
+### 2026-12-17 — Upgrade runtime OS packages during image build
+
+- **Context:** Image scanning found Debian packages with published security fixes.
+- **Decision:** Update apt metadata and upgrade runtime-stage OS packages during each image build, then remove apt indexes and caches. Copy only the `app/` runtime tree into the final stage; keep the builder/runtime stages and non-root user.
+- **Consequences:** Published Debian fixes are picked up on the next build without changing Python application dependencies. The runtime base packages can vary as Debian publishes updates; the SBOM step's Kubernetes ephemeral-storage limit is outside the Dockerfile and may still require a platform-side resource adjustment.
+- **Status:** accepted
+
 ### 2026-12-09 — POBS mascot and session intro
 
 - **Context:** The vibe-coder requested the POBS mascot in the sidebar brand area and a full-screen welcome video on site entry.
